@@ -36,8 +36,9 @@ Mặt tiền [`LandingPage.tsx`](file:///d:/Cuong/DuAn/mybank/AegisGlobal/Fronte
 | 2 | **Visual Learning Lab** | `/visual-lab` | Tạo bài giảng trực quan 60fps & xuất Video tái sử dụng cho vùng khó khăn |
 | 3 | **Aegis Kids Creative Factory** | `/kids` | Sân khấu 6 lớp, truyện di sản & game đa tập 100% Offline-First |
 | 4 | **Công văn 7 Pha & 2FA** | `/dispatches` | OCR, AI Auto-Pilot SLA, đồng bộ `/work-ledger` & xác thực TOTP 2FA |
-| 5 | **Smart Work & Ledger OS** | `/work-ledger` | Sổ điểm danh, thời khóa biểu, KPI tập thể, Kanban & Lịch Google |
-| 6 | **ISMS ISO/IEC 27001:2022** | `/isms` | 93 Controls SoA, Live Auto-Evidence, Rủi ro 5x5, AI CAPA & SHA-256 |
+| 5 | **Smart Work & Ledger OS** | `/work-ledger` | Sổ điểm danh, thời khóa biểu, KPI tập thể, 6 sổ IT đơn vị & Lịch Google |
+| 6 | **ISMS ISO/IEC 27001:2022** | `/isms` | 93 Controls SoA, Import TSCNTT, Rủi ro 5x5, AI CAPA & Vòng đời Sổ IT |
+| 7 | **Két Mật Khẩu 2FA & Mobile IT** | `/app-vault`, `/m/it-ops` | Danh mục App, URI, Hạn đổi MK (AES-256-GCM + 2FA) & Check-in PMC Mobile |
 
 ---
 

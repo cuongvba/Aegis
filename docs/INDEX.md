@@ -18,6 +18,7 @@
 * **[AEGIS_GLOBAL_BRAND_POSITIONING_CHARTER.md](file:///d:/Cuong/DuAn/mybank/AegisGlobal/docs/standards/AEGIS_GLOBAL_BRAND_POSITIONING_CHARTER.md)** — Hiến chương Định vị Thương hiệu Toàn cầu.
 
 ## 3. Sổ Tay Phân Hệ Trọng Điểm (Studio · Lab · Kids · Arena · Giáo viên)
+* **[AEGIS_ENTERPRISE_E_OFFICE_ISMS_AND_IT_OPS_GUIDE.md](file:///d:/Cuong/DuAn/mybank/AegisGlobal/docs/AEGIS_ENTERPRISE_E_OFFICE_ISMS_AND_IT_OPS_GUIDE.md)** — **E-Office 7 Pha, ISMS ISO/IEC 27001:2022 (93 Controls), Sổ IT Liên Hoàn, Két Mật Khẩu 2FA (`/app-vault`) & Mobile IT (`/m/it-ops`)** (`2026-11-19`).
 * **[AEGIS_OFFICE_FREE_STUDIO_GUIDE.md](file:///d:/Cuong/DuAn/mybank/AegisGlobal/docs/AEGIS_OFFICE_FREE_STUDIO_GUIDE.md)** — Hướng dẫn Office-Free Studio (Phân trang A4, OMML/MathType/PDF, AI Co-Pilot).
 * **[AEGIS_KIDS_WORLD_CHARTER_AND_GUIDE.md](file:///d:/Cuong/DuAn/mybank/AegisGlobal/docs/AEGIS_KIDS_WORLD_CHARTER_AND_GUIDE.md)** — Hiến chương & Hướng dẫn Aegis Kids World (3–11 tuổi).
 * **[KIDS_DYNAMIC_STUDIO_PLAYBOOK.md](file:///d:/Cuong/DuAn/mybank/AegisGlobal/docs/KIDS_DYNAMIC_STUDIO_PLAYBOOK.md)** — Cẩm nang Thực hành Kids Dynamic Stage 6 Lớp, Game Đa Tập Hóa Thân Hero & Offline-First (kèm ví dụ *Trồng Cây Ăn Quả*, *Chu Kỳ Nước*, *Ngôi Nhà Của Bé + Quiz*).
