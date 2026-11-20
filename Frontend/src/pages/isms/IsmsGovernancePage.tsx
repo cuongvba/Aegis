@@ -296,6 +296,7 @@ export const IsmsGovernancePage: React.FC = () => {
               docs={data?.legalDocs || []}
               scopeTier={scopeTier}
               totpCode={totpCode}
+              crudap={data?.callerCrudap}
               onChangeTier={setScopeTier}
               onNotice={setNotice}
               onReload={() => load(scopeTier)}

@@ -94,8 +94,8 @@ namespace Aegis.Infrastructure.Services
         {
             string corpus = $"{issuer} {docNum} {title}".ToLowerInvariant();
             if (corpus.Contains("iso") || corpus.Contains("iec") || corpus.Contains("nist")) return "GLOBAL";
-            if (corpus.Contains("quốc hội") || corpus.Contains("chính phủ") || corpus.Contains("qh1") || corpus.Contains("nđ-cp") || corpus.Contains("luật")) return "NATIONAL";
-            if (isExternalLaw || corpus.Contains("nhnn") || corpus.Contains("btttt") || corpus.Contains("công an") || corpus.Contains("tt-")) return "SECTOR";
+            if (corpus.Contains("-qh") || corpus.Contains("/qh") || corpus.Contains("-cp") || corpus.Contains("nđ-cp") || corpus.Contains("quốc hội") || corpus.Contains("chính phủ") || corpus.Contains("luật") || corpus.Contains("nghị định")) return "NATIONAL";
+            if (corpus.Contains("/tt-") || corpus.Contains("-tt") || corpus.Contains("thông tư") || isExternalLaw || corpus.Contains("nhnn") || corpus.Contains("btttt") || corpus.Contains("công an")) return "SECTOR";
             if (corpus.Contains("khu vực") || corpus.Contains("area") || corpus.Contains("vùng")) return "AREA";
             if (corpus.Contains("chi nhánh loại 1") || corpus.Contains("br l1") || corpus.Contains("hội sở cn")) return "BR_L1";
             if (corpus.Contains("chi nhánh") || corpus.Contains("br l2") || corpus.Contains("cn ")) return "BR_L2";

@@ -171,6 +171,12 @@ namespace Aegis.UnitTests
             };
             var matched = AppVaultHelper.MatchLegalDocsForApp("IPCAS", "IPCAS", "QC 3896", docs);
             Assert.Equal(2, matched.Count);
+
+            Assert.Equal("NATIONAL", LegalAndAppImportHelper.InferHierarchyTier(true, "Quốc hội", "45/2019/QH14", "Bộ luật lao động"));
+            Assert.Equal("NATIONAL", LegalAndAppImportHelper.InferHierarchyTier(true, "", "85/2016/NĐ-CP", "Nghị định"));
+            Assert.Equal("NATIONAL", LegalAndAppImportHelper.InferHierarchyTier(false, "", "10/2025/QH15", "Luật Dữ liệu"));
+            Assert.Equal("SECTOR", LegalAndAppImportHelper.InferHierarchyTier(true, "NHNN", "09/2020/TT-NHNN", "Thông tư 09"));
+            Assert.Equal("SECTOR", LegalAndAppImportHelper.InferHierarchyTier(false, "Bộ TTTT", "12/2022/TT-BTTTT", "Thông tư 12"));
         }
     }
 }

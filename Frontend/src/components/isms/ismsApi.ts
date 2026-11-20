@@ -68,11 +68,21 @@ export interface LegalDocItem {
   systemScope: string;
   issuedDate: string;
   issuer: string;
+  summary?: string;
   hierarchyTier?: string;
   linkedDispatchId?: string;
   electronicDocUrl?: string;
   isApprovedLocked?: boolean;
   auditSeal?: string;
+}
+
+export interface CallerCrudapRights {
+  role: string;
+  canCreate: boolean;
+  canRead: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
+  canApprove: boolean;
 }
 
 export interface IsmsOverviewResponse {
@@ -81,6 +91,7 @@ export interface IsmsOverviewResponse {
   totpEnabledCount: number;
   highRiskCount: number;
   openIncidentCount: number;
+  callerCrudap?: CallerCrudapRights;
   controls: IsmsControlItem[];
   assets: IsmsAssetItem[];
   risks: IsmsRiskItem[];

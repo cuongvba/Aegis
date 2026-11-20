@@ -224,6 +224,12 @@ namespace Aegis.API.Controllers
                 }
             }
 
+            string callerRole = User?.FindFirstValue(ClaimTypes.Role) ?? "IT_ADMIN";
+            bool isPriv = callerRole.Equals("ADMIN", StringComparison.OrdinalIgnoreCase)
+                || callerRole.Equals("IT_ADMIN", StringComparison.OrdinalIgnoreCase)
+                || callerRole.Equals("DIRECTOR", StringComparison.OrdinalIgnoreCase)
+                || callerRole.Equals("MANAGER", StringComparison.OrdinalIgnoreCase);
+
             double compliance = IsmsGovernanceHelper.ComputeCompliancePercent(controls);
             return Ok(new
             {
@@ -232,6 +238,15 @@ namespace Aegis.API.Controllers
                 totpEnabledCount = totpCount,
                 highRiskCount = risks.Count(r => r.RiskLevel is "HIGH" or "CRITICAL" && r.Status != "APPROVED_LOCKED"),
                 openIncidentCount = incidents.Count(i => i.Status != "CLOSED_VERIFIED"),
+                callerCrudap = new
+                {
+                    role = callerRole,
+                    canCreate = isPriv,
+                    canRead = true,
+                    canUpdate = isPriv,
+                    canDelete = callerRole.Equals("ADMIN", StringComparison.OrdinalIgnoreCase) || callerRole.Equals("IT_ADMIN", StringComparison.OrdinalIgnoreCase),
+                    canApprove = isPriv
+                },
                 controls,
                 assets,
                 risks,
