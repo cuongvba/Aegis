@@ -4,6 +4,7 @@ import { Home, ShieldCheck, Sparkles, Lock, CheckCircle2, Plus } from 'lucide-re
 import { ismsApi, type IsmsOverviewResponse } from '@/components/isms/ismsApi';
 import { IsmsOverviewCards } from '@/components/isms/IsmsOverviewCards';
 import { ItAutomationPanel } from '@/components/isms/ItAutomationPanel';
+import { IsmsLegalHierarchyPanel } from '@/components/isms/IsmsLegalHierarchyPanel';
 
 type TabKey = 'SOA' | 'IT_OPS' | 'ASSETS' | 'RISKS' | 'INCIDENTS' | 'LEGAL';
 
@@ -11,7 +12,7 @@ export const IsmsGovernancePage: React.FC = () => {
   const navigate = useNavigate();
   const [data, setData] = useState<IsmsOverviewResponse | null>(null);
   const [tab, setTab] = useState<TabKey>('LEGAL');
-  const [scopeTier, setScopeTier] = useState('PGD');
+  const [scopeTier, setScopeTier] = useState('TRAN_OFFICE');
   const [assetCat, setAssetCat] = useState('ALL');
   const [soaTheme, setSoaTheme] = useState('ALL');
   const [soaQuery, setSoaQuery] = useState('');
@@ -291,40 +292,14 @@ export const IsmsGovernancePage: React.FC = () => {
           )}
 
           {tab === 'LEGAL' && (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
-                <div>
-                  <div className="font-black text-sky-300">Phân cấp Kế thừa Pháp lý 6 Tầng (Thế giới → Quốc gia → Ngành → Tổ chức → Chi nhánh → PGD)</div>
-                  <div className="flex flex-wrap gap-1 mt-1.5">
-                    {[['GLOBAL', '1. Thế giới (ISO)'], ['NATIONAL', '2. Quốc gia'], ['SECTOR', '3. Ngành'], ['ORG', '4. Tổ chức'], ['BRANCH', '5. Chi nhánh'], ['PGD', '6. Phòng GD (Kế thừa tất cả)']].map(([t, lbl]) => (
-                      <button key={t} onClick={() => setScopeTier(t)} className={`px-2 py-1 rounded-lg text-[11px] font-bold ${scopeTier === t ? 'bg-emerald-600 text-white' : 'bg-slate-950 text-slate-400'}`}>{lbl}</button>
-                    ))}
-                  </div>
-                </div>
-                <label className="cursor-pointer rounded-xl bg-amber-600 hover:bg-amber-500 px-3 py-1.5 font-black text-white">
-                  Import TheoDoiQuytrinhquydinh_CNTT.docx
-                  <input type="file" accept=".docx" className="hidden" onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    const res = await ismsApi.importLegalDocsDocx(f);
-                    setNotice(`Đã nạp ${res.importedCount} văn bản (Pháp luật/NHNN: ${res.externalLawsCount}, Quy trình nội bộ: ${res.internalProcessCount}).`);
-                    await load();
-                  }} />
-                </label>
-              </div>
-              {data?.legalDocs?.map((d) => (
-                <div key={d.id} className="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="font-bold text-white">{d.docNumber} — {d.title}</div>
-                    <div className="text-[11px] text-slate-400">Phạm vi: <span className="text-sky-300">{d.systemScope}</span> {d.issuedDate ? `• Ngày: ${d.issuedDate}` : ''} {d.issuer ? `• ${d.issuer}` : ''}</div>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-black rounded-lg bg-indigo-500/20 px-2 py-0.5 text-indigo-300">{d.hierarchyTier || 'ORG'}</span>
-                    <span className="text-[10px] font-black rounded-lg bg-slate-800 px-2 py-0.5 text-amber-300">{d.category}</span>
-                  </div>
-                </div>
-              ))}
-            </>
+            <IsmsLegalHierarchyPanel
+              docs={data?.legalDocs || []}
+              scopeTier={scopeTier}
+              totpCode={totpCode}
+              onChangeTier={setScopeTier}
+              onNotice={setNotice}
+              onReload={() => load(scopeTier)}
+            />
           )}
         </div>
       </div>

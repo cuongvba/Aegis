@@ -18,8 +18,12 @@ namespace Aegis.Infrastructure.Services
         public string IssuedDate { get; set; } = string.Empty;
         public string Issuer { get; set; } = string.Empty;
         public string Summary { get; set; } = string.Empty;
-        public string HierarchyTier { get; set; } = "ORG"; // GLOBAL, NATIONAL, SECTOR, ORG, BRANCH, PGD
+        public string HierarchyTier { get; set; } = "ORG"; // GLOBAL, NATIONAL, SECTOR, ORG, AREA, BR_L1, BR_L2, TRAN_OFFICE
         public List<string> LinkedAppCodes { get; set; } = new();
+        public string LinkedDispatchId { get; set; } = string.Empty;
+        public string ElectronicDocUrl { get; set; } = string.Empty;
+        public bool IsApprovedLocked { get; set; }
+        public string AuditSeal { get; set; } = string.Empty;
     }
 
     public class ParsedAppTrackingItem
@@ -92,8 +96,10 @@ namespace Aegis.Infrastructure.Services
             if (corpus.Contains("iso") || corpus.Contains("iec") || corpus.Contains("nist")) return "GLOBAL";
             if (corpus.Contains("quốc hội") || corpus.Contains("chính phủ") || corpus.Contains("qh1") || corpus.Contains("nđ-cp") || corpus.Contains("luật")) return "NATIONAL";
             if (isExternalLaw || corpus.Contains("nhnn") || corpus.Contains("btttt") || corpus.Contains("công an") || corpus.Contains("tt-")) return "SECTOR";
-            if (corpus.Contains("chi nhánh") || corpus.Contains("cn ")) return "BRANCH";
-            if (corpus.Contains("pgd") || corpus.Contains("phòng giao dịch")) return "PGD";
+            if (corpus.Contains("khu vực") || corpus.Contains("area") || corpus.Contains("vùng")) return "AREA";
+            if (corpus.Contains("chi nhánh loại 1") || corpus.Contains("br l1") || corpus.Contains("hội sở cn")) return "BR_L1";
+            if (corpus.Contains("chi nhánh") || corpus.Contains("br l2") || corpus.Contains("cn ")) return "BR_L2";
+            if (corpus.Contains("pgd") || corpus.Contains("phòng giao dịch") || corpus.Contains("tranoffice")) return "TRAN_OFFICE";
             return "ORG";
         }
 

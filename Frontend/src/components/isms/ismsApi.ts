@@ -69,6 +69,10 @@ export interface LegalDocItem {
   issuedDate: string;
   issuer: string;
   hierarchyTier?: string;
+  linkedDispatchId?: string;
+  electronicDocUrl?: string;
+  isApprovedLocked?: boolean;
+  auditSeal?: string;
 }
 
 export interface IsmsOverviewResponse {
@@ -85,7 +89,7 @@ export interface IsmsOverviewResponse {
 }
 
 export const ismsApi = {
-  async getOverview(scopeTier = 'PGD'): Promise<IsmsOverviewResponse> {
+  async getOverview(scopeTier = 'TRAN_OFFICE'): Promise<IsmsOverviewResponse> {
     const res = await api.get<IsmsOverviewResponse>('/api/isms/overview', { params: { scopeTier } });
     return res.data;
   },
@@ -107,6 +111,22 @@ export const ismsApi = {
     const res = await api.post('/api/isms/legal-docs/import-docx', form, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
+    return res.data;
+  },
+  async saveLegalDoc(payload: Partial<LegalDocItem>) {
+    const res = await api.post('/api/isms/legal-docs', payload);
+    return res.data;
+  },
+  async deleteLegalDoc(id: string) {
+    const res = await api.delete(`/api/isms/legal-docs/${id}`);
+    return res.data;
+  },
+  async approveLegalDoc(id: string, totpCode?: string) {
+    const res = await api.post(`/api/isms/legal-docs/${id}/approve`, { totpCode });
+    return res.data;
+  },
+  async linkLegalDocDispatch(id: string) {
+    const res = await api.post(`/api/isms/legal-docs/${id}/link-dispatch`);
     return res.data;
   },
   async saveRisk(payload: Partial<IsmsRiskItem>) {

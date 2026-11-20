@@ -135,7 +135,7 @@ namespace Aegis.API.Controllers
 
         [HttpGet("overview")]
         [AllowAnonymous]
-        public async Task<IActionResult> GetOverview([FromQuery] string? scopeTier = "PGD", CancellationToken ct = default)
+        public async Task<IActionResult> GetOverview([FromQuery] string? scopeTier = "TRAN_OFFICE", CancellationToken ct = default)
         {
             Guid tenantId = _tenant.CurrentTenantId;
             var rows = await _db.TenantCoordinatePresets
@@ -173,11 +173,24 @@ namespace Aegis.API.Controllers
             }
             var tierOrder = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
             {
-                ["GLOBAL"] = 0, ["NATIONAL"] = 1, ["SECTOR"] = 2, ["ORG"] = 3, ["BRANCH"] = 4, ["PGD"] = 5
+                ["GLOBAL"] = 0, ["NATIONAL"] = 1, ["SECTOR"] = 2, ["ORG"] = 3, ["AREA"] = 4, ["BR_L1"] = 5, ["BR_L2"] = 6, ["TRAN_OFFICE"] = 7,
+                ["BRANCH"] = 5, ["PGD"] = 7
             };
-            int maxRank = tierOrder.TryGetValue(scopeTier ?? "PGD", out var rk) ? rk : 5;
+            int maxRank = tierOrder.TryGetValue(scopeTier ?? "TRAN_OFFICE", out var rk) ? rk : 7;
+            var dispatches = DeserializeList<OfficialDispatchDto>(rows.Where(r => r.CoordinateType == "AEGIS_OFFICIAL_DISPATCH"));
             var legalDocs = allLegalDocs
                 .Where(d => (tierOrder.TryGetValue(d.HierarchyTier ?? "ORG", out var dr) ? dr : 3) <= maxRank)
+                .Select(d =>
+                {
+                    if (string.IsNullOrWhiteSpace(d.LinkedDispatchId) && !string.IsNullOrWhiteSpace(d.DocNumber))
+                    {
+                        var matched = dispatches.FirstOrDefault(dp =>
+                            (!string.IsNullOrWhiteSpace(dp.DispatchNumber) && dp.DispatchNumber.Equals(d.DocNumber, StringComparison.OrdinalIgnoreCase)) ||
+                            (!string.IsNullOrWhiteSpace(dp.Title) && dp.Title.Contains(d.DocNumber, StringComparison.OrdinalIgnoreCase)));
+                        if (matched != null) d.LinkedDispatchId = matched.Id;
+                    }
+                    return d;
+                })
                 .ToList();
             bool hasAppCatalog = rows.Any(r => r.CoordinateType == "AEGIS_APP_CATALOG");
             bool hasAppVault = rows.Any(r => r.CoordinateType == "AEGIS_APP_CREDENTIAL");
@@ -462,6 +475,90 @@ namespace Aegis.API.Controllers
                 .Where(c => !string.IsNullOrWhiteSpace(c))
                 .Distinct()
                 .ToList();
+            row.SynonymsJson = JsonSerializer.Serialize(doc, JsonOpts);
+            await _db.SaveChangesAsync(ct);
+            return Ok(doc);
+        }
+
+        [HttpPost("legal-docs")]
+        [AllowAnonymous]
+        public async Task<IActionResult> UpsertLegalDoc([FromBody] ParsedLegalDocItem dto, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(dto.DocNumber) && string.IsNullOrWhiteSpace(dto.Title))
+                return BadRequest(new { error = "Số hiệu hoặc Tên văn bản là bắt buộc." });
+
+            if (string.IsNullOrWhiteSpace(dto.Id)) dto.Id = $"legal-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
+            var existing = await FindPresetAsync(LegalDocType, dto.Id, ct);
+            if (existing != null)
+            {
+                var prev = JsonSerializer.Deserialize<ParsedLegalDocItem>(existing.SynonymsJson, JsonOpts);
+                if (prev?.IsApprovedLocked == true)
+                    return StatusCode(403, new { error = "Văn bản đã được phê duyệt khóa (Approve Locked), không thể sửa đổi." });
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.HierarchyTier)) dto.HierarchyTier = "ORG";
+            await UpsertPresetAsync(LegalDocType, "ISMS_LEGAL", dto.Id, dto.Title, dto, ct);
+            return Ok(dto);
+        }
+
+        [HttpDelete("legal-docs/{id}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> DeleteLegalDoc(string id, CancellationToken ct)
+        {
+            var row = await FindPresetAsync(LegalDocType, id, ct);
+            if (row == null) return NotFound();
+            var doc = JsonSerializer.Deserialize<ParsedLegalDocItem>(row.SynonymsJson, JsonOpts);
+            if (doc?.IsApprovedLocked == true)
+                return StatusCode(403, new { error = "Văn bản đã phê duyệt khóa bất biến, không thể xóa." });
+
+            _db.TenantCoordinatePresets.Remove(row);
+            await _db.SaveChangesAsync(ct);
+            return Ok(new { deleted = id });
+        }
+
+        [HttpPost("legal-docs/{id}/approve")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ApproveLegalDoc(string id, [FromBody] IsmsTotpApproveDto req, CancellationToken ct)
+        {
+            var row = await FindPresetAsync(LegalDocType, id, ct);
+            if (row == null) return NotFound(new { error = "Không tìm thấy văn bản." });
+            var doc = JsonSerializer.Deserialize<ParsedLegalDocItem>(row.SynonymsJson, JsonOpts);
+            if (doc == null) return BadRequest();
+
+            var totpError = await ValidateCallerTotpIfEnabledAsync(req?.TotpCode, ct);
+            if (totpError != null) return totpError;
+
+            doc.IsApprovedLocked = true;
+            doc.AuditSeal = IsmsGovernanceHelper.ComputeSha256Seal($"{doc.Id}|{doc.DocNumber}|{doc.HierarchyTier}|{DateTimeOffset.UtcNow:O}");
+            row.SynonymsJson = JsonSerializer.Serialize(doc, JsonOpts);
+            await _db.SaveChangesAsync(ct);
+            return Ok(doc);
+        }
+
+        [HttpPost("legal-docs/{id}/link-dispatch")]
+        [AllowAnonymous]
+        public async Task<IActionResult> SyncLegalDocToDispatch(string id, CancellationToken ct)
+        {
+            var row = await FindPresetAsync(LegalDocType, id, ct);
+            if (row == null) return NotFound(new { error = "Không tìm thấy văn bản." });
+            var doc = JsonSerializer.Deserialize<ParsedLegalDocItem>(row.SynonymsJson, JsonOpts);
+            if (doc == null) return BadRequest();
+
+            string dispId = string.IsNullOrWhiteSpace(doc.LinkedDispatchId) ? $"doc-leg-{doc.Id}" : doc.LinkedDispatchId;
+            await UpsertPresetAsync("AEGIS_OFFICIAL_DISPATCH", "DISPATCH", dispId, $"[{doc.DocNumber}] {doc.Title}", new OfficialDispatchDto
+            {
+                Id = dispId,
+                DispatchNumber = doc.DocNumber,
+                Direction = "INTERNAL_DOC",
+                Urgency = "THUONG",
+                Title = doc.Title,
+                ContentMarkdown = $"## {doc.DocNumber} — {doc.Title}\n- Cấp phân tầng: {doc.HierarchyTier}\n- Phạm vi hệ thống: {doc.SystemScope}\n- Đơn vị ban hành: {doc.Issuer}\n- Trích yếu: {doc.Summary}",
+                Status = "SUBMITTED_TRIAGE",
+                DueDate = DispatchWorkflowHelper.ComputeSmartDueDate("THUONG"),
+                UpdatedAt = DateTimeOffset.UtcNow
+            }, ct);
+
+            doc.LinkedDispatchId = dispId;
             row.SynonymsJson = JsonSerializer.Serialize(doc, JsonOpts);
             await _db.SaveChangesAsync(ct);
             return Ok(doc);
