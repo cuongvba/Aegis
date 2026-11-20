@@ -10,7 +10,8 @@ type TabKey = 'SOA' | 'IT_OPS' | 'ASSETS' | 'RISKS' | 'INCIDENTS' | 'LEGAL';
 export const IsmsGovernancePage: React.FC = () => {
   const navigate = useNavigate();
   const [data, setData] = useState<IsmsOverviewResponse | null>(null);
-  const [tab, setTab] = useState<TabKey>('ASSETS');
+  const [tab, setTab] = useState<TabKey>('LEGAL');
+  const [scopeTier, setScopeTier] = useState('PGD');
   const [assetCat, setAssetCat] = useState('ALL');
   const [soaTheme, setSoaTheme] = useState('ALL');
   const [soaQuery, setSoaQuery] = useState('');
@@ -28,13 +29,13 @@ export const IsmsGovernancePage: React.FC = () => {
   const [incSeverity, setIncSeverity] = useState('P2');
   const [incAppCode, setIncAppCode] = useState('IPCAS');
 
-  const load = async () => {
+  const load = async (tier = scopeTier) => {
     try {
-      setData(await ismsApi.getOverview());
+      setData(await ismsApi.getOverview(tier));
     } catch { /* ignore */ }
   };
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(scopeTier); }, [scopeTier]);
 
   const handleExport = async () => {
     const res = await ismsApi.exportAudit();
@@ -136,12 +137,12 @@ export const IsmsGovernancePage: React.FC = () => {
 
         <div className="flex flex-wrap gap-2 text-xs">
           {([
-            ['ASSETS', `1. Tài sản CNTT Gốc (${data?.assets.length ?? 0})`],
-            ['SOA', '2. Bảng SoA 93 Controls (ISO 27001)'],
-            ['IT_OPS', '3. Vận hành Sổ IT (Auto-Cascade)'],
-            ['RISKS', '4. Đánh giá Rủi ro 5x5 & RTP'],
-            ['INCIDENTS', '5. Sự cố P1-P4 & Leo thang'],
-            ['LEGAL', `6. Văn bản Pháp lý (${data?.legalDocs?.length ?? 0})`],
+            ['LEGAL', `1. Văn bản Pháp lý (${data?.legalDocs?.length ?? 0})`],
+            ['ASSETS', `2. Tài sản CNTT 5 Bậc (${data?.assets.length ?? 0})`],
+            ['SOA', '3. Bảng SoA 93 Controls (ISO 27001)'],
+            ['IT_OPS', '4. Vận hành Sổ IT (Auto-Cascade)'],
+            ['RISKS', '5. Đánh giá Rủi ro 5x5 & RTP'],
+            ['INCIDENTS', '6. Sự cố P1-P4 & Leo thang'],
           ] as [TabKey, string][]).map(([k, label]) => (
             <button key={k} onClick={() => setTab(k)} className={`px-3.5 py-2 rounded-xl font-black ${tab === k ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-400 border border-slate-800'}`}>
               {label}
@@ -292,7 +293,14 @@ export const IsmsGovernancePage: React.FC = () => {
           {tab === 'LEGAL' && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
-                <div className="font-black text-sky-300">Kho Văn bản Pháp luật, NHNN & Quy trình Nội bộ (A.5.31 / A.5.36 / A.5.37)</div>
+                <div>
+                  <div className="font-black text-sky-300">Phân cấp Kế thừa Pháp lý 6 Tầng (Thế giới → Quốc gia → Ngành → Tổ chức → Chi nhánh → PGD)</div>
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {[['GLOBAL', '1. Thế giới (ISO)'], ['NATIONAL', '2. Quốc gia'], ['SECTOR', '3. Ngành'], ['ORG', '4. Tổ chức'], ['BRANCH', '5. Chi nhánh'], ['PGD', '6. Phòng GD (Kế thừa tất cả)']].map(([t, lbl]) => (
+                      <button key={t} onClick={() => setScopeTier(t)} className={`px-2 py-1 rounded-lg text-[11px] font-bold ${scopeTier === t ? 'bg-emerald-600 text-white' : 'bg-slate-950 text-slate-400'}`}>{lbl}</button>
+                    ))}
+                  </div>
+                </div>
                 <label className="cursor-pointer rounded-xl bg-amber-600 hover:bg-amber-500 px-3 py-1.5 font-black text-white">
                   Import TheoDoiQuytrinhquydinh_CNTT.docx
                   <input type="file" accept=".docx" className="hidden" onChange={async (e) => {
@@ -310,7 +318,10 @@ export const IsmsGovernancePage: React.FC = () => {
                     <div className="font-bold text-white">{d.docNumber} — {d.title}</div>
                     <div className="text-[11px] text-slate-400">Phạm vi: <span className="text-sky-300">{d.systemScope}</span> {d.issuedDate ? `• Ngày: ${d.issuedDate}` : ''} {d.issuer ? `• ${d.issuer}` : ''}</div>
                   </div>
-                  <span className="text-[10px] font-black rounded-lg bg-slate-800 px-2 py-0.5 text-amber-300">{d.category}</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-black rounded-lg bg-indigo-500/20 px-2 py-0.5 text-indigo-300">{d.hierarchyTier || 'ORG'}</span>
+                    <span className="text-[10px] font-black rounded-lg bg-slate-800 px-2 py-0.5 text-amber-300">{d.category}</span>
+                  </div>
                 </div>
               ))}
             </>

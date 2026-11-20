@@ -135,7 +135,7 @@ namespace Aegis.API.Controllers
 
         [HttpGet("overview")]
         [AllowAnonymous]
-        public async Task<IActionResult> GetOverview(CancellationToken ct)
+        public async Task<IActionResult> GetOverview([FromQuery] string? scopeTier = "PGD", CancellationToken ct = default)
         {
             Guid tenantId = _tenant.CurrentTenantId;
             var rows = await _db.TenantCoordinatePresets
@@ -156,7 +156,29 @@ namespace Aegis.API.Controllers
             int totpCount = rows.Count(r => r.CoordinateType == TotpType && r.SynonymsJson.Contains("\"Enabled\":true", StringComparison.OrdinalIgnoreCase));
             int dispatchCount = rows.Count(r => r.CoordinateType == "AEGIS_OFFICIAL_DISPATCH");
             var ledgerRows = rows.Where(r => r.CoordinateType == "AEGIS_SMART_LEDGER").ToList();
-            var legalDocs = DeserializeList<ParsedLegalDocItem>(rows.Where(r => r.CoordinateType == LegalDocType));
+            var allLegalDocs = DeserializeList<ParsedLegalDocItem>(rows.Where(r => r.CoordinateType == LegalDocType));
+            if (!allLegalDocs.Any(d => d.HierarchyTier == "GLOBAL"))
+            {
+                allLegalDocs.Insert(0, new ParsedLegalDocItem
+                {
+                    Id = "legal-global-iso27001",
+                    Category = "GLOBAL_STANDARD",
+                    DocNumber = "ISO/IEC 27001:2022",
+                    Title = "Hệ thống Quản lý An toàn Thông tin Quốc tế (Clauses 4-10 & 93 Controls)",
+                    SystemScope = "Toàn cầu (Kế thừa mọi cấp)",
+                    IssuedDate = "2022-10-25",
+                    Issuer = "ISO / IEC",
+                    HierarchyTier = "GLOBAL"
+                });
+            }
+            var tierOrder = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["GLOBAL"] = 0, ["NATIONAL"] = 1, ["SECTOR"] = 2, ["ORG"] = 3, ["BRANCH"] = 4, ["PGD"] = 5
+            };
+            int maxRank = tierOrder.TryGetValue(scopeTier ?? "PGD", out var rk) ? rk : 5;
+            var legalDocs = allLegalDocs
+                .Where(d => (tierOrder.TryGetValue(d.HierarchyTier ?? "ORG", out var dr) ? dr : 3) <= maxRank)
+                .ToList();
             bool hasAppCatalog = rows.Any(r => r.CoordinateType == "AEGIS_APP_CATALOG");
             bool hasAppVault = rows.Any(r => r.CoordinateType == "AEGIS_APP_CREDENTIAL");
             var itKinds = new[] { "PMC_SERVER_ROOM", "MPD_GENERATOR", "IT_DEVICE_GATE", "IT_MAINTENANCE", "DOC_VAULT_LOG" }
@@ -717,7 +739,7 @@ namespace Aegis.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> ExportAuditPackage(CancellationToken ct)
         {
-            var overviewResult = await GetOverview(ct) as OkObjectResult;
+            var overviewResult = await GetOverview("PGD", ct) as OkObjectResult;
             string json = JsonSerializer.Serialize(overviewResult?.Value, JsonOpts);
             string seal = IsmsGovernanceHelper.ComputeSha256Seal(json);
             return Ok(new { exportedAt = DateTimeOffset.UtcNow, sha256Seal = seal, package = overviewResult?.Value });

@@ -18,6 +18,7 @@ namespace Aegis.Infrastructure.Services
         public string IssuedDate { get; set; } = string.Empty;
         public string Issuer { get; set; } = string.Empty;
         public string Summary { get; set; } = string.Empty;
+        public string HierarchyTier { get; set; } = "ORG"; // GLOBAL, NATIONAL, SECTOR, ORG, BRANCH, PGD
         public List<string> LinkedAppCodes { get; set; } = new();
     }
 
@@ -65,6 +66,7 @@ namespace Aegis.Infrastructure.Services
                     string summary = cells.Count > 3 ? cells[3] : string.Empty;
                     string issuedDate = cells.Count > 4 ? cells[4] : string.Empty;
                     string issuer = cells.Count > 5 ? cells[5] : string.Empty;
+                    string tier = InferHierarchyTier(isExternalLaw, issuer, col2, col1);
 
                     items.Add(new ParsedLegalDocItem
                     {
@@ -75,12 +77,24 @@ namespace Aegis.Infrastructure.Services
                         SystemScope = isExternalLaw ? "Pháp luật & NHNN" : col1,
                         IssuedDate = issuedDate,
                         Issuer = issuer,
-                        Summary = summary
+                        Summary = summary,
+                        HierarchyTier = tier
                     });
                 }
             }
 
             return items;
+        }
+
+        public static string InferHierarchyTier(bool isExternalLaw, string issuer, string docNum, string title)
+        {
+            string corpus = $"{issuer} {docNum} {title}".ToLowerInvariant();
+            if (corpus.Contains("iso") || corpus.Contains("iec") || corpus.Contains("nist")) return "GLOBAL";
+            if (corpus.Contains("quốc hội") || corpus.Contains("chính phủ") || corpus.Contains("qh1") || corpus.Contains("nđ-cp") || corpus.Contains("luật")) return "NATIONAL";
+            if (isExternalLaw || corpus.Contains("nhnn") || corpus.Contains("btttt") || corpus.Contains("công an") || corpus.Contains("tt-")) return "SECTOR";
+            if (corpus.Contains("chi nhánh") || corpus.Contains("cn ")) return "BRANCH";
+            if (corpus.Contains("pgd") || corpus.Contains("phòng giao dịch")) return "PGD";
+            return "ORG";
         }
 
         public static List<ParsedAppTrackingItem> ParseAppTrackingExcel(Stream xlsxStream)

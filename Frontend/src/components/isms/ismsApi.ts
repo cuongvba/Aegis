@@ -68,6 +68,7 @@ export interface LegalDocItem {
   systemScope: string;
   issuedDate: string;
   issuer: string;
+  hierarchyTier?: string;
 }
 
 export interface IsmsOverviewResponse {
@@ -84,8 +85,8 @@ export interface IsmsOverviewResponse {
 }
 
 export const ismsApi = {
-  async getOverview(): Promise<IsmsOverviewResponse> {
-    const res = await api.get<IsmsOverviewResponse>('/api/isms/overview');
+  async getOverview(scopeTier = 'PGD'): Promise<IsmsOverviewResponse> {
+    const res = await api.get<IsmsOverviewResponse>('/api/isms/overview', { params: { scopeTier } });
     return res.data;
   },
   async saveAsset(payload: Partial<IsmsAssetItem>) {
