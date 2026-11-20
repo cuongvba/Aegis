@@ -46,6 +46,11 @@ export interface IsmsIncidentItem {
   title: string;
   description: string;
   severity: string;
+  affectedAppCode?: string;
+  escalationLevel?: string;
+  impactedSystems?: string[];
+  applicableLegalDocs?: string[];
+  impactedAccountsCount?: number;
   assignee: string;
   dueDate: string;
   mappedControls: string[];
@@ -53,6 +58,16 @@ export interface IsmsIncidentItem {
   capaChecklist: string[];
   status: string;
   auditSeal: string;
+}
+
+export interface LegalDocItem {
+  id: string;
+  category: string;
+  docNumber: string;
+  title: string;
+  systemScope: string;
+  issuedDate: string;
+  issuer: string;
 }
 
 export interface IsmsOverviewResponse {
@@ -65,6 +80,7 @@ export interface IsmsOverviewResponse {
   assets: IsmsAssetItem[];
   risks: IsmsRiskItem[];
   incidents: IsmsIncidentItem[];
+  legalDocs?: LegalDocItem[];
 }
 
 export const ismsApi = {
@@ -80,6 +96,14 @@ export const ismsApi = {
     const form = new FormData();
     form.append('file', file);
     const res = await api.post('/api/isms/assets/import-excel', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+  async importLegalDocsDocx(file: File) {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await api.post('/api/isms/legal-docs/import-docx', form, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
     return res.data;

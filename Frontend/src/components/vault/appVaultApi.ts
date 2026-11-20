@@ -36,6 +36,14 @@ export const appVaultApi = {
     const res = await api.post('/api/app-vault/catalog', payload);
     return res.data;
   },
+  async importCatalogExcel(file: File) {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await api.post('/api/app-vault/catalog/import-excel', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
   async getAccounts(): Promise<AppAccountSummary[]> {
     const res = await api.get<AppAccountSummary[]>('/api/app-vault/accounts');
     return res.data;

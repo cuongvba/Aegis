@@ -54,7 +54,10 @@ namespace Aegis.Infrastructure.Services
             int ledgerCount,
             IEnumerable<string>? itLedgerKinds = null,
             bool hasAssets = false,
-            bool hasPiiAssets = false)
+            bool hasPiiAssets = false,
+            bool hasLegalDocs = false,
+            bool hasAppCatalog = false,
+            bool hasAppVault = false)
         {
             var kinds = new HashSet<string>(itLedgerKinds ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
             bool hasPmc = kinds.Contains("PMC_SERVER_ROOM");
@@ -69,11 +72,16 @@ namespace Aegis.Infrastructure.Services
                 ["A.5.9"] = (hasAssets ? "VERIFIED_AUTO" : "PLANNED", hasAssets, hasAssets ? "Danh mục Tài sản CNTT (Mẫu 01-04)" : "Import DanhMucTaiSanCNTT.xlsx"),
                 ["A.5.12"] = (hasAssets ? "VERIFIED_AUTO" : "PLANNED", hasAssets, hasAssets ? "Phân loại Hệ thống & Tài sản TT" : "Import DanhMucTaiSanCNTT.xlsx"),
                 ["A.5.15"] = ("VERIFIED_AUTO", true, "CrudapAccessControlService (4-tier)"),
-                ["A.5.24"] = ("IN_PROGRESS", false, "Aegis ISMS Incident & CAPA"),
+                ["A.5.16"] = (hasAppVault ? "VERIFIED_AUTO" : "PLANNED", hasAppVault, hasAppVault ? "Két Tài khoản /app-vault + App Catalog" : "Khai báo tài khoản tại /app-vault"),
+                ["A.5.17"] = (hasAppVault ? "VERIFIED_AUTO" : "PLANNED", hasAppVault, hasAppVault ? "AES-256-GCM + TOTP 2FA + Hạn đổi MK" : "Bật két mật khẩu 2FA /app-vault"),
+                ["A.5.24"] = ("IN_PROGRESS", false, "Aegis ISMS Incident P1-P4 & Escalation"),
                 ["A.5.28"] = ("VERIFIED_AUTO", true, "SHA-256 Audit Evidence Seal"),
                 ["A.5.30"] = (hasMpd ? "VERIFIED_AUTO" : "PLANNED", hasMpd, hasMpd ? "Nhật ký Máy phát điện (MPĐ) /work-ledger" : "Tạo sổ MPD_GENERATOR tại /work-ledger"),
+                ["A.5.31"] = (hasLegalDocs ? "VERIFIED_AUTO" : "PLANNED", hasLegalDocs, hasLegalDocs ? "Kho Văn bản Pháp luật & NHNN (NĐ 85, TT 09)" : "Import TheoDoiQuytrinhquydinh_CNTT.docx"),
                 ["A.5.33"] = ("VERIFIED_AUTO", true, hasVault ? "Sổ Kho Chứng từ (Kho CT) + AuditHistory" : "PostgreSQL + Immutable AuditHistory"),
                 ["A.5.34"] = (hasPiiAssets ? "VERIFIED_AUTO" : "PLANNED", hasPiiAssets, hasPiiAssets ? "Kiểm soát Dữ liệu Cá nhân (Mẫu 04)" : "Khai báo Tài sản Thông tin Mẫu 04"),
+                ["A.5.36"] = (hasLegalDocs && hasAppCatalog ? "VERIFIED_AUTO" : "IN_PROGRESS", hasLegalDocs && hasAppCatalog, "Liên kết Ứng dụng ↔ Văn bản Quy định"),
+                ["A.5.37"] = (hasLegalDocs ? "VERIFIED_AUTO" : "PLANNED", hasLegalDocs, hasLegalDocs ? "Kho Quy trình Vận hành Nội bộ" : "Import Quy trình CNTT"),
                 ["A.6.3"] = ("VERIFIED_AUTO", true, "Aegis LMS & Security Awareness Quiz"),
                 ["A.6.7"] = (totpEnabledCount > 0 ? "VERIFIED_AUTO" : "IN_PROGRESS", totpEnabledCount > 0, "HTTPS + TOTP 2FA Step-Up"),
                 ["A.7.1"] = (hasPmc ? "VERIFIED_AUTO" : "PLANNED", hasPmc, hasPmc ? "Nhật ký Phòng Máy chủ (PMC-01)" : "Tạo sổ PMC_SERVER_ROOM tại /work-ledger"),

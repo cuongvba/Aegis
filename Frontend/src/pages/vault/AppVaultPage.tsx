@@ -187,7 +187,19 @@ export const AppVaultPage: React.FC = () => {
                 <input value={catRelated} onChange={(e) => setCatRelated(e.target.value)} placeholder="Liên quan (AD, VPN)..." className="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
               </div>
             </div>
-            <button onClick={() => void saveCatalog()} className="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 font-black text-white">Lưu Danh Mục Ứng Dụng</button>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => void saveCatalog()} className="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 font-black text-white">Lưu Danh Mục Ứng Dụng</button>
+              <label className="cursor-pointer rounded-xl bg-amber-600 hover:bg-amber-500 px-4 py-2 font-black text-white">
+                Import Theo dõi Ứng dụng.xlsx
+                <input type="file" accept=".xlsx" className="hidden" onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  const res = await appVaultApi.importCatalogExcel(f);
+                  setNotice(`Đã import ${res.importedCount} ứng dụng từ Excel.`);
+                  await load();
+                }} />
+              </label>
+            </div>
             {catalog.map((c) => (
               <div key={c.id} className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1">
                 <div className="font-black text-white">[{c.code}] {c.name} <span className="text-sky-400 font-normal">• {c.uri}</span></div>

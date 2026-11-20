@@ -68,7 +68,12 @@ namespace Aegis.API.Controllers
         public string Id { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
-        public string Severity { get; set; } = "MEDIUM";
+        public string Severity { get; set; } = "P3"; // P1 (Rất cao), P2 (Cao), P3 (Trung bình), P4 (Thấp)
+        public string AffectedAppCode { get; set; } = string.Empty;
+        public string EscalationLevel { get; set; } = "NONE"; // NONE, TECHNICAL, MANAGEMENT
+        public List<string> ImpactedSystems { get; set; } = new();
+        public List<string> ApplicableLegalDocs { get; set; } = new();
+        public int ImpactedAccountsCount { get; set; }
         public string Assignee { get; set; } = string.Empty;
         public string DueDate { get; set; } = string.Empty;
         public List<string> MappedControls { get; set; } = new();
@@ -106,6 +111,7 @@ namespace Aegis.API.Controllers
         private const string RiskType = "AEGIS_ISMS_RISK";
         private const string IncidentType = "AEGIS_ISMS_INCIDENT";
         private const string SoaType = "AEGIS_ISMS_SOA";
+        private const string LegalDocType = "AEGIS_ISMS_LEGAL_DOC";
         private const string TotpType = "AEGIS_WORKFLOW_TOTP";
         private const string TotpMasterSecret = "Aegis-Dispatch-Workflow-TOTP-2026-Key";
         private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
@@ -139,7 +145,10 @@ namespace Aegis.API.Controllers
                     p.CoordinateType == RiskType ||
                     p.CoordinateType == IncidentType ||
                     p.CoordinateType == SoaType ||
+                    p.CoordinateType == LegalDocType ||
                     p.CoordinateType == TotpType ||
+                    p.CoordinateType == "AEGIS_APP_CATALOG" ||
+                    p.CoordinateType == "AEGIS_APP_CREDENTIAL" ||
                     p.CoordinateType == "AEGIS_OFFICIAL_DISPATCH" ||
                     p.CoordinateType == "AEGIS_SMART_LEDGER"))
                 .ToListAsync(ct);
@@ -147,6 +156,9 @@ namespace Aegis.API.Controllers
             int totpCount = rows.Count(r => r.CoordinateType == TotpType && r.SynonymsJson.Contains("\"Enabled\":true", StringComparison.OrdinalIgnoreCase));
             int dispatchCount = rows.Count(r => r.CoordinateType == "AEGIS_OFFICIAL_DISPATCH");
             var ledgerRows = rows.Where(r => r.CoordinateType == "AEGIS_SMART_LEDGER").ToList();
+            var legalDocs = DeserializeList<ParsedLegalDocItem>(rows.Where(r => r.CoordinateType == LegalDocType));
+            bool hasAppCatalog = rows.Any(r => r.CoordinateType == "AEGIS_APP_CATALOG");
+            bool hasAppVault = rows.Any(r => r.CoordinateType == "AEGIS_APP_CREDENTIAL");
             var itKinds = new[] { "PMC_SERVER_ROOM", "MPD_GENERATOR", "IT_DEVICE_GATE", "IT_MAINTENANCE", "DOC_VAULT_LOG" }
                 .Where(k => ledgerRows.Any(r => r.SynonymsJson.Contains(k, StringComparison.OrdinalIgnoreCase)))
                 .ToList();
@@ -161,7 +173,10 @@ namespace Aegis.API.Controllers
                 ledgerRows.Count,
                 itKinds,
                 hasAssets: assets.Count > 0,
-                hasPiiAssets: assets.Any(a => a.Category == "DATA" || a.Classification == "CONFIDENTIAL"));
+                hasPiiAssets: assets.Any(a => a.Category == "DATA" || a.Classification == "CONFIDENTIAL"),
+                hasLegalDocs: legalDocs.Count > 0,
+                hasAppCatalog: hasAppCatalog,
+                hasAppVault: hasAppVault);
             foreach (var r in rows.Where(x => x.CoordinateType == SoaType))
             {
                 var ov = JsonSerializer.Deserialize<IsmsSoaToggleDto>(r.SynonymsJson, JsonOpts);
@@ -185,7 +200,8 @@ namespace Aegis.API.Controllers
                 controls,
                 assets,
                 risks,
-                incidents
+                incidents,
+                legalDocs
             });
         }
 
@@ -333,12 +349,82 @@ namespace Aegis.API.Controllers
             if (string.IsNullOrWhiteSpace(dto.ContainmentAction)) dto.ContainmentAction = ai.ContainmentAction;
             if (dto.CapaChecklist.Count == 0) dto.CapaChecklist = ai.CapaChecklist;
             if (string.IsNullOrWhiteSpace(dto.DueDate)) dto.DueDate = ai.SuggestedDueDate;
-            if (string.IsNullOrWhiteSpace(dto.Severity)) dto.Severity = ai.Severity;
+            if (string.IsNullOrWhiteSpace(dto.Severity)) dto.Severity = ai.Severity == "HIGH" ? "P2" : "P3";
+
+            // Cross-graph impact resolution: App Catalog + Legal Docs + AppVault Accounts
+            if (!string.IsNullOrWhiteSpace(dto.AffectedAppCode))
+            {
+                string code = dto.AffectedAppCode.Trim().ToUpperInvariant();
+                dto.AffectedAppCode = code;
+                var appRow = await FindPresetAsync("AEGIS_APP_CATALOG", $"app-{code.ToLowerInvariant()}", ct);
+                if (appRow != null)
+                {
+                    var app = JsonSerializer.Deserialize<AppCatalogDto>(appRow.SynonymsJson, JsonOpts);
+                    if (app != null) dto.ImpactedSystems = app.RelatedAppCodes;
+                }
+
+                var legalRows = await _db.TenantCoordinatePresets.AsNoTracking()
+                    .Where(p => p.TenantId == _tenant.CurrentTenantId && p.CoordinateType == LegalDocType)
+                    .ToListAsync(ct);
+                dto.ApplicableLegalDocs = DeserializeList<ParsedLegalDocItem>(legalRows)
+                    .Where(l => l.SystemScope.Contains(code, StringComparison.OrdinalIgnoreCase) || l.DocNumber.Contains("09/2020") || l.DocNumber.Contains("3896") || l.DocNumber.Contains("3133"))
+                    .Select(l => $"{l.DocNumber}: {l.Title}")
+                    .Take(5)
+                    .ToList();
+
+                var credRows = await _db.TenantCoordinatePresets.AsNoTracking()
+                    .Where(p => p.TenantId == _tenant.CurrentTenantId && p.CoordinateType == "AEGIS_APP_CREDENTIAL")
+                    .ToListAsync(ct);
+                dto.ImpactedAccountsCount = credRows.Count(r => r.SynonymsJson.Contains($"\"{code}\"", StringComparison.OrdinalIgnoreCase));
+            }
+
+            // Auto-escalation for P1/P2 critical incidents -> Dispatch HOA_TOC
+            if (dto.Severity is "P1" or "P2" or "HIGH" && dto.EscalationLevel == "NONE")
+            {
+                dto.EscalationLevel = "MANAGEMENT";
+                string dispId = $"doc-inc-{dto.Id}";
+                await UpsertPresetAsync("AEGIS_OFFICIAL_DISPATCH", "DISPATCH", dispId, $"[Báo cáo Sự cố {dto.Severity}] {dto.Title}", new OfficialDispatchDto
+                {
+                    Id = dispId,
+                    DispatchNumber = $"SC-{dto.Severity}-{DateTimeOffset.UtcNow:MMdd}",
+                    Direction = "INTERNAL_DOC",
+                    Urgency = "HOA_TOC",
+                    Title = $"[Leo thang Ban XLSC - {dto.Severity}] {dto.Title}",
+                    ContentMarkdown = $"Hệ thống ảnh hưởng: {dto.AffectedAppCode} (Liên đới: {string.Join(", ", dto.ImpactedSystems)}). Số TK cần rà soát: {dto.ImpactedAccountsCount}.",
+                    Status = "SUBMITTED_TRIAGE",
+                    DueDate = dto.DueDate,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                }, ct);
+            }
+
             dto.UpdatedAt = DateTimeOffset.UtcNow;
 
             await UpsertPresetAsync(IncidentType, "ISMS_INCIDENT", dto.Id, dto.Title, dto, ct);
-            await SyncIsmsTaskToLedgerAsync($"isms-capa-{dto.Id}", $"[ISO 27001 CAPA] {dto.Title}", dto.Assignee, dto.DueDate, dto.ContainmentAction, ct);
+            await SyncIsmsTaskToLedgerAsync($"isms-capa-{dto.Id}", $"[ISO 27001 CAPA {dto.Severity}] {dto.Title}", dto.Assignee, dto.DueDate, dto.ContainmentAction, ct);
             return Ok(dto);
+        }
+
+        [HttpPost("legal-docs/import-docx")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ImportLegalDocsDocx(Microsoft.AspNetCore.Http.IFormFile file, CancellationToken ct)
+        {
+            if (file == null || file.Length == 0) return BadRequest(new { error = "Vui lòng chọn file TheoDoiQuytrinhquydinh_CNTT.docx." });
+            await using var ms = new System.IO.MemoryStream();
+            await file.CopyToAsync(ms, ct);
+            ms.Position = 0;
+            var parsed = LegalAndAppImportHelper.ParseLegalRegulationsDocx(ms);
+            if (parsed.Count == 0) return BadRequest(new { error = "Không đọc được bảng văn bản quy định từ file Word." });
+
+            foreach (var p in parsed)
+            {
+                await UpsertPresetAsync(LegalDocType, "ISMS_LEGAL", p.Id, p.Title, p, ct);
+            }
+            return Ok(new
+            {
+                importedCount = parsed.Count,
+                externalLawsCount = parsed.Count(x => x.Category == "EXTERNAL_LAW"),
+                internalProcessCount = parsed.Count(x => x.Category == "INTERNAL_PROCESS")
+            });
         }
 
         [HttpPost("incidents/{id}/close")]

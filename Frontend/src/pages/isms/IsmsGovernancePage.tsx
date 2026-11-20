@@ -5,7 +5,7 @@ import { ismsApi, type IsmsOverviewResponse } from '@/components/isms/ismsApi';
 import { IsmsOverviewCards } from '@/components/isms/IsmsOverviewCards';
 import { ItAutomationPanel } from '@/components/isms/ItAutomationPanel';
 
-type TabKey = 'SOA' | 'IT_OPS' | 'ASSETS' | 'RISKS' | 'INCIDENTS';
+type TabKey = 'SOA' | 'IT_OPS' | 'ASSETS' | 'RISKS' | 'INCIDENTS' | 'LEGAL';
 
 export const IsmsGovernancePage: React.FC = () => {
   const navigate = useNavigate();
@@ -25,6 +25,8 @@ export const IsmsGovernancePage: React.FC = () => {
   const [impact, setImpact] = useState(4);
   const [incTitle, setIncTitle] = useState('');
   const [incDesc, setIncDesc] = useState('');
+  const [incSeverity, setIncSeverity] = useState('P2');
+  const [incAppCode, setIncAppCode] = useState('IPCAS');
 
   const load = async () => {
     try {
@@ -74,10 +76,16 @@ export const IsmsGovernancePage: React.FC = () => {
 
   const addIncident = async () => {
     if (!incTitle.trim()) return;
-    const saved = await ismsApi.saveIncident({ title: incTitle.trim(), description: incDesc.trim(), assignee: 'Đội Ứng cứu Sự cố' });
+    const saved = await ismsApi.saveIncident({
+      title: incTitle.trim(),
+      description: incDesc.trim(),
+      severity: incSeverity,
+      affectedAppCode: incAppCode.trim(),
+      assignee: 'Đội Ứng cứu Sự cố',
+    });
     setIncTitle('');
     setIncDesc('');
-    setNotice(`AI Copilot đã ánh xạ: ${saved.mappedControls?.join(', ')} & đẩy CAPA sang /work-ledger!`);
+    setNotice(`Sự cố ${saved.severity} (${saved.escalationLevel}) — Hệ thống liên đới: ${saved.impactedSystems?.join(', ') || 'Không'} • TK bị ảnh hưởng: ${saved.impactedAccountsCount ?? 0}`);
     await load();
   };
 
@@ -132,7 +140,8 @@ export const IsmsGovernancePage: React.FC = () => {
             ['SOA', '2. Bảng SoA 93 Controls (ISO 27001)'],
             ['IT_OPS', '3. Vận hành Sổ IT (Auto-Cascade)'],
             ['RISKS', '4. Đánh giá Rủi ro 5x5 & RTP'],
-            ['INCIDENTS', '5. Sự cố & CAPA (AI Copilot)'],
+            ['INCIDENTS', '5. Sự cố P1-P4 & Leo thang'],
+            ['LEGAL', `6. Văn bản Pháp lý (${data?.legalDocs?.length ?? 0})`],
           ] as [TabKey, string][]).map(([k, label]) => (
             <button key={k} onClick={() => setTab(k)} className={`px-3.5 py-2 rounded-xl font-black ${tab === k ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-400 border border-slate-800'}`}>
               {label}
@@ -252,21 +261,56 @@ export const IsmsGovernancePage: React.FC = () => {
 
           {tab === 'INCIDENTS' && (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input value={incTitle} onChange={(e) => setIncTitle(e.target.value)} placeholder="Tiêu đề sự cố (VD: Phishing email nhân sự)..." className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
-                <input value={incDesc} onChange={(e) => setIncDesc(e.target.value)} placeholder="Chi tiết để AI ánh xạ ISO 27001..." className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
-                <button onClick={() => void addIncident()} className="inline-flex items-center justify-center gap-1 rounded-xl bg-rose-600 px-4 py-2 font-black text-white"><Sparkles className="w-4 h-4" /> Ghi nhận & AI CAPA</button>
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                <input value={incTitle} onChange={(e) => setIncTitle(e.target.value)} placeholder="Tiêu đề sự cố..." className="sm:col-span-2 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
+                <select value={incSeverity} onChange={(e) => setIncSeverity(e.target.value)} className="rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 text-rose-300 font-black">
+                  <option value="P1">P1 (Rất cao - Auto Leo thang)</option>
+                  <option value="P2">P2 (Cao - Auto Leo thang)</option>
+                  <option value="P3">P3 (Trung bình)</option>
+                  <option value="P4">P4 (Thấp)</option>
+                </select>
+                <input value={incAppCode} onChange={(e) => setIncAppCode(e.target.value)} placeholder="Mã App (VD: IPCAS, AD)..." className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sky-300 font-bold" />
+                <button onClick={() => void addIncident()} className="inline-flex items-center justify-center gap-1 rounded-xl bg-rose-600 px-4 py-2 font-black text-white"><Sparkles className="w-4 h-4" /> Ghi nhận & Leo thang</button>
+                <input value={incDesc} onChange={(e) => setIncDesc(e.target.value)} placeholder="Chi tiết để AI ánh xạ ISO 27001..." className="sm:col-span-5 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
               </div>
               {data?.incidents.map((inc) => (
                 <div key={inc.id} className="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="font-black text-white">{inc.title} <span className="text-rose-300">[{inc.severity}]</span></div>
-                    <div className="text-[11px] text-sky-300">ISO Controls: {inc.mappedControls.join(' • ')}</div>
+                    <div className="font-black text-white">{inc.title} <span className="text-rose-300">[{inc.severity}]</span> {inc.escalationLevel && inc.escalationLevel !== 'NONE' && <span className="text-amber-300 text-[11px]">• Leo thang: {inc.escalationLevel}</span>}</div>
+                    <div className="text-[11px] text-sky-300">ISO: {inc.mappedControls.join(' • ')} {inc.affectedAppCode && `• App: ${inc.affectedAppCode} (TK: ${inc.impactedAccountsCount ?? 0})`}</div>
+                    {inc.impactedSystems && inc.impactedSystems.length > 0 && <div className="text-[11px] text-violet-300">Hệ thống liên đới: {inc.impactedSystems.join(' ↔ ')}</div>}
                     <div className="text-[11px] text-slate-400">{inc.containmentAction}</div>
                   </div>
                   {inc.status === 'CLOSED_VERIFIED'
                     ? <span className="inline-flex items-center gap-1 text-emerald-300 font-black"><CheckCircle2 className="w-3.5 h-3.5" /> Đã đóng CAPA</span>
                     : <button onClick={() => void closeIncident(inc.id)} className="rounded-lg bg-emerald-600 px-3 py-1.5 font-black text-white">Đóng CAPA (2FA)</button>}
+                </div>
+              ))}
+            </>
+          )}
+
+          {tab === 'LEGAL' && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                <div className="font-black text-sky-300">Kho Văn bản Pháp luật, NHNN & Quy trình Nội bộ (A.5.31 / A.5.36 / A.5.37)</div>
+                <label className="cursor-pointer rounded-xl bg-amber-600 hover:bg-amber-500 px-3 py-1.5 font-black text-white">
+                  Import TheoDoiQuytrinhquydinh_CNTT.docx
+                  <input type="file" accept=".docx" className="hidden" onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    const res = await ismsApi.importLegalDocsDocx(f);
+                    setNotice(`Đã nạp ${res.importedCount} văn bản (Pháp luật/NHNN: ${res.externalLawsCount}, Quy trình nội bộ: ${res.internalProcessCount}).`);
+                    await load();
+                  }} />
+                </label>
+              </div>
+              {data?.legalDocs?.map((d) => (
+                <div key={d.id} className="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="font-bold text-white">{d.docNumber} — {d.title}</div>
+                    <div className="text-[11px] text-slate-400">Phạm vi: <span className="text-sky-300">{d.systemScope}</span> {d.issuedDate ? `• Ngày: ${d.issuedDate}` : ''} {d.issuer ? `• ${d.issuer}` : ''}</div>
+                  </div>
+                  <span className="text-[10px] font-black rounded-lg bg-slate-800 px-2 py-0.5 text-amber-300">{d.category}</span>
                 </div>
               ))}
             </>

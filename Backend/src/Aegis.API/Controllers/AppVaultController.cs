@@ -22,6 +22,11 @@ namespace Aegis.API.Controllers
         public string Code { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
         public string Uri { get; set; } = string.Empty;
+        public string ExecutablePath { get; set; } = string.Empty;
+        public string GovernanceDocRef { get; set; } = string.Empty;
+        public string DeployYear { get; set; } = string.Empty;
+        public bool IsInternal { get; set; } = true;
+        public bool IsActive { get; set; } = true;
         public string GovernancePolicy { get; set; } = "Đổi mật khẩu mỗi 90 ngày, tối thiểu 12 ký tự, khuyến nghị SSO/2FA.";
         public int RotationDays { get; set; } = 90;
         public List<string> RelatedAppCodes { get; set; } = new();
@@ -121,6 +126,39 @@ namespace Aegis.API.Controllers
 
             await UpsertPresetAsync(AppCatalogType, "APP_CATALOG", dto.Id, dto.Name, dto, ct);
             return Ok(dto);
+        }
+
+        [HttpPost("catalog/import-excel")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ImportCatalogExcel(Microsoft.AspNetCore.Http.IFormFile file, CancellationToken ct)
+        {
+            if (file == null || file.Length == 0) return BadRequest(new { error = "Vui lòng chọn file Theo dõi Ứng dụng.xlsx." });
+            await using var ms = new System.IO.MemoryStream();
+            await file.CopyToAsync(ms, ct);
+            ms.Position = 0;
+            var parsed = LegalAndAppImportHelper.ParseAppTrackingExcel(ms);
+            if (parsed.Count == 0) return BadRequest(new { error = "Không đọc được danh sách ứng dụng từ file Excel." });
+
+            foreach (var p in parsed)
+            {
+                var dto = new AppCatalogDto
+                {
+                    Id = p.Id,
+                    Code = p.Code,
+                    Name = p.Name,
+                    Uri = p.Uri,
+                    ExecutablePath = p.ExecutablePath,
+                    GovernanceDocRef = p.GovernanceDocRef,
+                    DeployYear = p.DeployYear,
+                    IsInternal = p.IsInternal,
+                    IsActive = p.IsActive,
+                    GovernancePolicy = string.IsNullOrWhiteSpace(p.GovernanceDocRef) ? p.Remark : $"{p.GovernanceDocRef} — {p.Remark}".Trim(' ', '—'),
+                    RotationDays = 90,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                };
+                await UpsertPresetAsync(AppCatalogType, "APP_CATALOG", dto.Id, dto.Name, dto, ct);
+            }
+            return Ok(new { importedCount = parsed.Count });
         }
 
         [HttpGet("accounts")]

@@ -136,5 +136,32 @@ namespace Aegis.UnitTests
             Assert.Equal("EXPIRED", exp.ExpiryStatus);
             Assert.True(exp.DaysRemaining < 0);
         }
+
+        [Fact]
+        public void ParseAppTrackingExcel_ParsesAppNameUriAndGovernanceRef()
+        {
+            using var wb = new XSSFWorkbook();
+            var s = wb.CreateSheet("Sheet1");
+            s.CreateRow(0).CreateCell(2).SetCellValue("tenht");
+            var r1 = s.CreateRow(1);
+            r1.CreateCell(1).SetCellValue("2008");
+            r1.CreateCell(2).SetCellValue("IPCAS");
+            r1.CreateCell(3).SetCellValue("c:\\ipcas2\\bin\\ipcas2.exe");
+            r1.CreateCell(4).SetCellValue("QC 3896");
+            r1.CreateCell(5).SetCellValue("https://ipcas.internal");
+            r1.CreateCell(6).SetCellValue("Core Banking");
+            r1.CreateCell(9).SetCellValue("1");
+            r1.CreateCell(10).SetCellValue("1");
+
+            using var ms = new MemoryStream();
+            wb.Write(ms, leaveOpen: true);
+            ms.Position = 0;
+
+            var parsed = LegalAndAppImportHelper.ParseAppTrackingExcel(ms);
+            Assert.Single(parsed);
+            Assert.Equal("IPCAS", parsed[0].Code);
+            Assert.Equal("QC 3896", parsed[0].GovernanceDocRef);
+            Assert.Equal("https://ipcas.internal", parsed[0].Uri);
+        }
     }
 }
