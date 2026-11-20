@@ -1,5 +1,13 @@
 import api from '@/services/api';
 
+export interface LinkedLegalDocRef {
+  id: string;
+  docNumber: string;
+  title: string;
+  systemScope: string;
+  category: string;
+}
+
 export interface AppCatalogItem {
   id: string;
   code: string;
@@ -8,6 +16,7 @@ export interface AppCatalogItem {
   governancePolicy: string;
   rotationDays: number;
   relatedAppCodes: string[];
+  linkedLegalDocs?: LinkedLegalDocRef[];
 }
 
 export interface AppAccountSummary {
@@ -17,6 +26,7 @@ export interface AppAccountSummary {
   appUri: string;
   governancePolicy: string;
   relatedAppCodes: string[];
+  linkedLegalDocs?: LinkedLegalDocRef[];
   username: string;
   rotationDays: number;
   lastChangedAt: string;

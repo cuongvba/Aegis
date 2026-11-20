@@ -427,6 +427,24 @@ namespace Aegis.API.Controllers
             });
         }
 
+        [HttpPost("legal-docs/{id}/link-apps")]
+        [AllowAnonymous]
+        public async Task<IActionResult> LinkLegalDocToApps(string id, [FromBody] List<string> appCodes, CancellationToken ct)
+        {
+            var row = await FindPresetAsync(LegalDocType, id, ct);
+            if (row == null) return NotFound(new { error = "Không tìm thấy văn bản quy định." });
+            var doc = JsonSerializer.Deserialize<ParsedLegalDocItem>(row.SynonymsJson, JsonOpts);
+            if (doc == null) return BadRequest();
+            doc.LinkedAppCodes = (appCodes ?? new List<string>())
+                .Select(c => c.Trim().ToUpperInvariant())
+                .Where(c => !string.IsNullOrWhiteSpace(c))
+                .Distinct()
+                .ToList();
+            row.SynonymsJson = JsonSerializer.Serialize(doc, JsonOpts);
+            await _db.SaveChangesAsync(ct);
+            return Ok(doc);
+        }
+
         [HttpPost("incidents/{id}/close")]
         [AllowAnonymous]
         public async Task<IActionResult> CloseIncident(string id, [FromBody] IsmsTotpApproveDto req, CancellationToken ct)

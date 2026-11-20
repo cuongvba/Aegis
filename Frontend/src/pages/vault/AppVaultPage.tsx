@@ -151,6 +151,11 @@ export const AppVaultPage: React.FC = () => {
                   {a.relatedAppCodes?.length > 0 && (
                     <div className="flex items-center gap-1 text-[11px] text-violet-300"><Link2 className="w-3 h-3" /> Hệ thống liên quan: {a.relatedAppCodes.join(' ↔ ')}</div>
                   )}
+                  {a.linkedLegalDocs && a.linkedLegalDocs.length > 0 && (
+                    <div className="text-[11px] text-amber-300/90">
+                      Văn bản quy định áp dụng ({a.linkedLegalDocs.length}): {a.linkedLegalDocs.slice(0, 3).map((d) => d.docNumber).join(' • ')}{a.linkedLegalDocs.length > 3 ? ' ...' : ''}
+                    </div>
+                  )}
                   {revealed[a.id] && (
                     <div className="mt-1 rounded-lg bg-emerald-950/50 border border-emerald-500/30 px-2.5 py-1 font-mono text-emerald-300">
                       Mật khẩu đã giải mã: <strong>{revealed[a.id]}</strong>
@@ -205,6 +210,14 @@ export const AppVaultPage: React.FC = () => {
                 <div className="font-black text-white">[{c.code}] {c.name} <span className="text-sky-400 font-normal">• {c.uri}</span></div>
                 <div className="text-slate-400">Quy định ({c.rotationDays} ngày/lần): {c.governancePolicy}</div>
                 {c.relatedAppCodes?.length > 0 && <div className="text-[11px] text-violet-300">Liên kết phụ thuộc: {c.relatedAppCodes.join(' ↔ ')}</div>}
+                {c.linkedLegalDocs && c.linkedLegalDocs.length > 0 && (
+                  <div className="text-[11px] text-emerald-300 flex flex-wrap gap-1.5 pt-0.5">
+                    <span>Quy trình/Quy định liên quan ({c.linkedLegalDocs.length}):</span>
+                    {c.linkedLegalDocs.map((d) => (
+                      <span key={d.id} className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-amber-300" title={d.title}>{d.docNumber}</span>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>

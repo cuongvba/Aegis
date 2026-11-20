@@ -18,6 +18,7 @@ namespace Aegis.Infrastructure.Services
         public string IssuedDate { get; set; } = string.Empty;
         public string Issuer { get; set; } = string.Empty;
         public string Summary { get; set; } = string.Empty;
+        public List<string> LinkedAppCodes { get; set; } = new();
     }
 
     public class ParsedAppTrackingItem

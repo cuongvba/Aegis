@@ -30,6 +30,7 @@ namespace Aegis.API.Controllers
         public string GovernancePolicy { get; set; } = "Đổi mật khẩu mỗi 90 ngày, tối thiểu 12 ký tự, khuyến nghị SSO/2FA.";
         public int RotationDays { get; set; } = 90;
         public List<string> RelatedAppCodes { get; set; } = new();
+        public List<ParsedLegalDocItem> LinkedLegalDocs { get; set; } = new();
         public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     }
 
@@ -86,10 +87,16 @@ namespace Aegis.API.Controllers
         public async Task<IActionResult> GetCatalog(CancellationToken ct)
         {
             var rows = await _db.TenantCoordinatePresets.AsNoTracking()
-                .Where(p => p.TenantId == _tenant.CurrentTenantId && p.CoordinateType == AppCatalogType)
+                .Where(p => p.TenantId == _tenant.CurrentTenantId && (p.CoordinateType == AppCatalogType || p.CoordinateType == "AEGIS_ISMS_LEGAL_DOC"))
                 .ToListAsync(ct);
 
-            var list = rows
+            var legalDocs = rows.Where(r => r.CoordinateType == "AEGIS_ISMS_LEGAL_DOC")
+                .Select(r => { try { return JsonSerializer.Deserialize<ParsedLegalDocItem>(r.SynonymsJson, JsonOpts); } catch { return null; } })
+                .Where(x => x != null)
+                .Cast<ParsedLegalDocItem>()
+                .ToList();
+
+            var list = rows.Where(r => r.CoordinateType == AppCatalogType)
                 .Select(r => { try { return JsonSerializer.Deserialize<AppCatalogDto>(r.SynonymsJson, JsonOpts); } catch { return null; } })
                 .Where(x => x != null)
                 .Cast<AppCatalogDto>()
@@ -108,6 +115,10 @@ namespace Aegis.API.Controllers
                     RotationDays = 90,
                     RelatedAppCodes = new List<string> { "AD", "KEYCLOAK" }
                 });
+            }
+            foreach (var app in list)
+            {
+                app.LinkedLegalDocs = AppVaultHelper.MatchLegalDocsForApp(app.Code, app.Name, app.GovernanceDocRef, legalDocs);
             }
             return Ok(list);
         }
@@ -191,6 +202,7 @@ namespace Aegis.API.Controllers
                     appUri = app?.Uri ?? string.Empty,
                     governancePolicy = app?.GovernancePolicy ?? string.Empty,
                     relatedAppCodes = app?.RelatedAppCodes ?? new List<string>(),
+                    linkedLegalDocs = app?.LinkedLegalDocs ?? new List<ParsedLegalDocItem>(),
                     username = acc.Username,
                     rotationDays = rotDays,
                     lastChangedAt = acc.LastChangedAt.ToString("yyyy-MM-dd"),

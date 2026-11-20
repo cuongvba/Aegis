@@ -162,6 +162,15 @@ namespace Aegis.UnitTests
             Assert.Equal("IPCAS", parsed[0].Code);
             Assert.Equal("QC 3896", parsed[0].GovernanceDocRef);
             Assert.Equal("https://ipcas.internal", parsed[0].Uri);
+
+            var docs = new[]
+            {
+                new ParsedLegalDocItem { Id = "l1", DocNumber = "101/QT", SystemScope = "IPCAS", Title = "Quy trình vận hành IPCAS" },
+                new ParsedLegalDocItem { Id = "l2", DocNumber = "202/QĐ", SystemScope = "Hoạt động chung", LinkedAppCodes = new() { "IPCAS", "ADEMAIL" }, Title = "Quy chế bảo mật" },
+                new ParsedLegalDocItem { Id = "l3", DocNumber = "303/QC", SystemScope = "PKI", Title = "Quy chế PKI" }
+            };
+            var matched = AppVaultHelper.MatchLegalDocsForApp("IPCAS", "IPCAS", "QC 3896", docs);
+            Assert.Equal(2, matched.Count);
         }
     }
 }
