@@ -178,5 +178,45 @@ namespace Aegis.UnitTests
             Assert.Equal("SECTOR", LegalAndAppImportHelper.InferHierarchyTier(true, "NHNN", "09/2020/TT-NHNN", "Thông tư 09"));
             Assert.Equal("SECTOR", LegalAndAppImportHelper.InferHierarchyTier(false, "Bộ TTTT", "12/2022/TT-BTTTT", "Thông tư 12"));
         }
+
+        [Fact]
+        public void ParsePhapLyAppWorkbook_ParsesBothVbPhapLyAndAppSheetsWithFillDown()
+        {
+            using var wb = new XSSFWorkbook();
+            var s1 = wb.CreateSheet("1.VBPhapLy");
+            s1.CreateRow(0).CreateCell(1).SetCellValue("Tên hệ thống");
+            var r1 = s1.CreateRow(1);
+            r1.CreateCell(1).SetCellValue("IPCAS");
+            r1.CreateCell(2).SetCellValue("Luật");
+            r1.CreateCell(3).SetCellValue("45/2019/QH14");
+            r1.CreateCell(4).SetCellValue("Bộ luật lao động");
+            r1.CreateCell(7).SetCellValue("Nation");
+
+            var r2 = s1.CreateRow(2);
+            // col 1 intentionally blank to test fill-down inheritance from IPCAS
+            r2.CreateCell(2).SetCellValue("Thông tư");
+            r2.CreateCell(3).SetCellValue("09/2020/TT-NHNN");
+            r2.CreateCell(4).SetCellValue("ATTT Ngân hàng");
+            r2.CreateCell(7).SetCellValue("SETOR");
+
+            var s3 = wb.CreateSheet("3.App");
+            s3.CreateRow(0).CreateCell(2).SetCellValue("tenht");
+            var a1 = s3.CreateRow(1);
+            a1.CreateCell(1).SetCellValue("2008");
+            a1.CreateCell(2).SetCellValue("IPCAS");
+            a1.CreateCell(5).SetCellValue("https://ipcas.internal");
+
+            using var ms = new MemoryStream();
+            wb.Write(ms, leaveOpen: true);
+            ms.Position = 0;
+
+            var (legalDocs, apps) = LegalAndAppImportHelper.ParsePhapLyAppWorkbook(ms);
+            Assert.Equal(2, legalDocs.Count);
+            Assert.Equal("NATIONAL", legalDocs[0].HierarchyTier);
+            Assert.Equal("SECTOR", legalDocs[1].HierarchyTier);
+            Assert.Equal("IPCAS", legalDocs[1].SystemScope); // fill-down worked!
+            Assert.Single(apps);
+            Assert.Equal("IPCAS", apps[0].Code);
+        }
     }
 }

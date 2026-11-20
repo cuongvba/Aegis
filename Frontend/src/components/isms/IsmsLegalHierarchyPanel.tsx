@@ -68,16 +68,28 @@ export const IsmsLegalHierarchyPanel: React.FC<Props> = ({
           </div>
         </div>
         {crudap.canCreate && (
-          <label className="cursor-pointer rounded-xl bg-amber-600 hover:bg-amber-500 px-3 py-1.5 font-black text-white">
-            Import TheoDoiQuytrinhquydinh_CNTT.docx
-            <input type="file" accept=".docx" className="hidden" onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              const res = await ismsApi.importLegalDocsDocx(f);
-              onNotice(`Đã nạp ${res.importedCount} văn bản (Pháp luật/NHNN: ${res.externalLawsCount}, Quy trình nội bộ: ${res.internalProcessCount}).`);
-              await onReload();
-            }} />
-          </label>
+          <div className="flex flex-wrap gap-2">
+            <label className="cursor-pointer rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 font-black text-white">
+              Import Pháp lý- App.xlsx
+              <input type="file" accept=".xlsx" className="hidden" onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const res = await ismsApi.importPhapLyAppExcel(f);
+                onNotice(`Đã nạp ${res.legalDocsCount} VB (Quốc gia: ${res.nationalCount}, Ngành: ${res.sectorCount}, ORG: ${res.orgCount}) & ${res.appsCount} Ứng dụng.`);
+                await onReload();
+              }} />
+            </label>
+            <label className="cursor-pointer rounded-xl bg-amber-600 hover:bg-amber-500 px-3 py-1.5 font-black text-white">
+              Import .docx Quy trình
+              <input type="file" accept=".docx" className="hidden" onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const res = await ismsApi.importLegalDocsDocx(f);
+                onNotice(`Đã nạp ${res.importedCount} văn bản (Pháp luật/NHNN: ${res.externalLawsCount}, Quy trình nội bộ: ${res.internalProcessCount}).`);
+                await onReload();
+              }} />
+            </label>
+          </div>
         )}
       </div>
 

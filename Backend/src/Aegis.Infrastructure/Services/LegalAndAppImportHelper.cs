@@ -137,6 +137,103 @@ namespace Aegis.Infrastructure.Services
             return items;
         }
 
+        public static string NormalizeHierarchyTier(string? rawCap, string? docType, string? docNum, string? issuer, string? title)
+        {
+            string cap = (rawCap ?? string.Empty).Trim().ToUpperInvariant();
+            if (cap is "GLOBAL" or "WORLD") return "GLOBAL";
+            if (cap is "NATION" or "NATIONAL") return "NATIONAL";
+            if (cap is "SECTOR" or "SETOR") return "SECTOR";
+            if (cap is "ORG") return "ORG";
+            if (cap is "AREA") return "AREA";
+            if (cap is "BR_L1" or "BR L1") return "BR_L1";
+            if (cap is "BR_L2" or "BR L2") return "BR_L2";
+            if (cap is "TRAN_OFFICE" or "TRANOFFICE" or "PGD") return "TRAN_OFFICE";
+
+            string dt = (docType ?? string.Empty).Trim().ToLowerInvariant();
+            if (dt.Contains("luật") || dt.Contains("nghị định")) return "NATIONAL";
+            if (dt.Contains("thông tư")) return "SECTOR";
+
+            return InferHierarchyTier(false, issuer ?? "", docNum ?? "", title ?? "");
+        }
+
+        public static (List<ParsedLegalDocItem> LegalDocs, List<ParsedAppTrackingItem> Apps) ParsePhapLyAppWorkbook(Stream xlsxStream)
+        {
+            var legalDocs = new List<ParsedLegalDocItem>();
+            var apps = new List<ParsedAppTrackingItem>();
+            using var wb = new XSSFWorkbook(xlsxStream);
+
+            var legalSheet = wb.GetSheet("1.VBPhapLy") ?? wb.GetSheetAt(0);
+            if (legalSheet != null)
+            {
+                string currentSystem = "Hoạt động chung";
+                int seq = 0;
+                for (int r = 1; r <= legalSheet.LastRowNum; r++)
+                {
+                    var row = legalSheet.GetRow(r);
+                    if (row == null) continue;
+
+                    string sys = CellStr(row, 1);
+                    if (!string.IsNullOrWhiteSpace(sys)) currentSystem = sys;
+
+                    string docType = CellStr(row, 2);
+                    string docNum = CellStr(row, 3);
+                    string summary = CellStr(row, 4);
+                    if (string.IsNullOrWhiteSpace(docNum) && string.IsNullOrWhiteSpace(summary)) continue;
+
+                    seq++;
+                    string rawCap = CellStr(row, 7);
+                    string issuer = CellStr(row, 8);
+                    string issuedDate = CellStr(row, 6);
+                    string note = $"{CellStr(row, 5)} {CellStr(row, 9)}".Trim();
+                    string tier = NormalizeHierarchyTier(rawCap, docType, docNum, issuer, summary);
+
+                    legalDocs.Add(new ParsedLegalDocItem
+                    {
+                        Id = $"legal-xl-{seq}",
+                        Category = !string.IsNullOrWhiteSpace(docType) ? docType : (tier is "NATIONAL" or "SECTOR" ? "EXTERNAL_LAW" : "INTERNAL_PROCESS"),
+                        DocNumber = string.IsNullOrWhiteSpace(docNum) ? $"VB-{seq:D3}" : docNum,
+                        Title = string.IsNullOrWhiteSpace(summary) ? docNum : summary,
+                        SystemScope = currentSystem,
+                        IssuedDate = issuedDate.Length >= 10 && issuedDate.Contains('-') ? issuedDate.Substring(0, 10) : issuedDate,
+                        Issuer = issuer,
+                        Summary = string.IsNullOrWhiteSpace(note) ? summary : $"{summary} ({note})",
+                        HierarchyTier = tier
+                    });
+                }
+            }
+
+            var appSheet = wb.GetSheet("3.App");
+            if (appSheet != null)
+            {
+                for (int r = 1; r <= appSheet.LastRowNum; r++)
+                {
+                    var row = appSheet.GetRow(r);
+                    if (row == null) continue;
+                    string name = CellStr(row, 2);
+                    if (string.IsNullOrWhiteSpace(name)) continue;
+
+                    string code = new string(name.ToUpperInvariant().Where(c => char.IsLetterOrDigit(c) || c == '_').ToArray());
+                    if (string.IsNullOrWhiteSpace(code)) code = $"APP{r}";
+
+                    apps.Add(new ParsedAppTrackingItem
+                    {
+                        Id = $"app-{code.ToLowerInvariant()}",
+                        Code = code,
+                        Name = name,
+                        DeployYear = CellStr(row, 1),
+                        ExecutablePath = CellStr(row, 3),
+                        GovernanceDocRef = CellStr(row, 4),
+                        Uri = CellStr(row, 5),
+                        Remark = CellStr(row, 6),
+                        IsInternal = CellStr(row, 9) != "0",
+                        IsActive = CellStr(row, 10) != "0"
+                    });
+                }
+            }
+
+            return (legalDocs, apps);
+        }
+
         private static string CellStr(IRow row, int idx)
         {
             var cell = row.GetCell(idx);

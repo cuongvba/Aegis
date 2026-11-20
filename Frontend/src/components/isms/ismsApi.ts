@@ -140,6 +140,14 @@ export const ismsApi = {
     const res = await api.post(`/api/isms/legal-docs/${id}/link-dispatch`);
     return res.data;
   },
+  async importPhapLyAppExcel(file: File) {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await api.post('/api/isms/import-phap-ly-app', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
   async saveRisk(payload: Partial<IsmsRiskItem>) {
     const res = await api.post('/api/isms/risks', payload);
     return res.data;

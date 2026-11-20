@@ -579,6 +579,54 @@ namespace Aegis.API.Controllers
             return Ok(doc);
         }
 
+        [HttpPost("import-phap-ly-app")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ImportPhapLyAppExcel(Microsoft.AspNetCore.Http.IFormFile file, CancellationToken ct)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(new { error = "Vui lòng chọn file Pháp lý- App.xlsx." });
+
+            await using var ms = new System.IO.MemoryStream();
+            await file.CopyToAsync(ms, ct);
+            ms.Position = 0;
+            var (legalDocs, apps) = LegalAndAppImportHelper.ParsePhapLyAppWorkbook(ms);
+            if (legalDocs.Count == 0 && apps.Count == 0)
+                return BadRequest(new { error = "Không đọc được sheet 1.VBPhapLy hoặc 3.App." });
+
+            foreach (var d in legalDocs)
+            {
+                await UpsertPresetAsync(LegalDocType, "ISMS_LEGAL", d.Id, d.Title, d, ct);
+            }
+            foreach (var a in apps)
+            {
+                var dto = new AppCatalogDto
+                {
+                    Id = a.Id,
+                    Code = a.Code,
+                    Name = a.Name,
+                    Uri = a.Uri,
+                    ExecutablePath = a.ExecutablePath,
+                    GovernanceDocRef = a.GovernanceDocRef,
+                    DeployYear = a.DeployYear,
+                    IsInternal = a.IsInternal,
+                    IsActive = a.IsActive,
+                    GovernancePolicy = string.IsNullOrWhiteSpace(a.GovernanceDocRef) ? a.Remark : $"{a.GovernanceDocRef} — {a.Remark}".Trim(' ', '—'),
+                    RotationDays = 90,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                };
+                await UpsertPresetAsync("AEGIS_APP_CATALOG", "APP_CATALOG", dto.Id, dto.Name, dto, ct);
+            }
+
+            return Ok(new
+            {
+                legalDocsCount = legalDocs.Count,
+                appsCount = apps.Count,
+                nationalCount = legalDocs.Count(d => d.HierarchyTier == "NATIONAL"),
+                sectorCount = legalDocs.Count(d => d.HierarchyTier == "SECTOR"),
+                orgCount = legalDocs.Count(d => d.HierarchyTier == "ORG")
+            });
+        }
+
         [HttpPost("incidents/{id}/close")]
         [AllowAnonymous]
         public async Task<IActionResult> CloseIncident(string id, [FromBody] IsmsTotpApproveDto req, CancellationToken ct)
