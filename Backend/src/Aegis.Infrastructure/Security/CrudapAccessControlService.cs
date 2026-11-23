@@ -22,6 +22,8 @@ namespace Aegis.Infrastructure.Security
                     'D' => CrudapPermission.Delete,
                     'A' => CrudapPermission.Approve,
                     'P' => CrudapPermission.Publish,
+                    'I' => CrudapPermission.Import,
+                    'E' => CrudapPermission.Export,
                     _ => CrudapPermission.None
                 };
             }
@@ -30,13 +32,15 @@ namespace Aegis.Infrastructure.Security
 
         public string FormatPermissions(CrudapPermission perms)
         {
-            var chars = new List<char>(6);
+            var chars = new List<char>(8);
             if (perms.HasFlag(CrudapPermission.Create)) chars.Add('C');
             if (perms.HasFlag(CrudapPermission.Read)) chars.Add('R');
             if (perms.HasFlag(CrudapPermission.Update)) chars.Add('U');
             if (perms.HasFlag(CrudapPermission.Delete)) chars.Add('D');
             if (perms.HasFlag(CrudapPermission.Approve)) chars.Add('A');
             if (perms.HasFlag(CrudapPermission.Publish)) chars.Add('P');
+            if (perms.HasFlag(CrudapPermission.Import)) chars.Add('I');
+            if (perms.HasFlag(CrudapPermission.Export)) chars.Add('E');
             return new string(chars.ToArray());
         }
 
@@ -58,8 +62,8 @@ namespace Aegis.Infrastructure.Security
             else if (!string.IsNullOrWhiteSpace(caller.UserId) &&
                      string.Equals(caller.UserId, policy.OwnerUserId, StringComparison.OrdinalIgnoreCase))
             {
-                // Owner gets CRUDP (+ Approve if role weight >= 50)
-                perms = CrudapPermission.Create | CrudapPermission.Read | CrudapPermission.Update | CrudapPermission.Delete | CrudapPermission.Publish;
+                // Owner gets CRUDPIE (+ Approve if role weight >= 50)
+                perms = CrudapPermission.Create | CrudapPermission.Read | CrudapPermission.Update | CrudapPermission.Delete | CrudapPermission.Publish | CrudapPermission.Import | CrudapPermission.Export;
                 if (caller.RoleWeight >= 50) perms |= CrudapPermission.Approve;
             }
 
@@ -86,10 +90,10 @@ namespace Aegis.Infrastructure.Security
                 perms |= CrudapPermission.Read;
             }
 
-            // Immutability Guard: Once Approved & Locked, revoke Update & Delete unless SuperAdmin (>= 90)
+            // Immutability Guard: Once Approved & Locked, revoke Update, Delete & Import unless SuperAdmin (>= 90)
             if (policy.IsApprovedLocked && caller.RoleWeight < 90)
             {
-                perms &= ~(CrudapPermission.Update | CrudapPermission.Delete);
+                perms &= ~(CrudapPermission.Update | CrudapPermission.Delete | CrudapPermission.Import);
             }
 
             return perms;

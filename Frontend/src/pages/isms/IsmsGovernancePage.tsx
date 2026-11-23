@@ -1,23 +1,38 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Home, ShieldCheck, Sparkles, Lock, CheckCircle2, Plus } from 'lucide-react';
+import { LanguageSwitcher } from '@/widgets/app-header/LanguageSwitcher';
 import { ismsApi, type IsmsOverviewResponse } from '@/components/isms/ismsApi';
+import { omniworkApi } from '@/components/omniwork/omniworkApi';
 import { IsmsOverviewCards } from '@/components/isms/IsmsOverviewCards';
 import { ItAutomationPanel } from '@/components/isms/ItAutomationPanel';
 import { IsmsLegalHierarchyPanel } from '@/components/isms/IsmsLegalHierarchyPanel';
+import { UnifiedAssetDetailModal } from '@/components/isms/UnifiedAssetDetailModal';
+import { AssetSchemaManagerModal } from '@/components/isms/AssetSchemaManagerModal';
+import { IsmsItLedgerViewer } from '@/components/isms/IsmsItLedgerViewer';
+import { IsmsWeeklyOpsBanner } from '@/components/isms/IsmsWeeklyOpsBanner';
+import { IsmsPeriodicReminderBar } from '@/components/isms/IsmsPeriodicReminderBar';
+import { type SmartLedgerDoc } from '@/components/ledger/smartLedgerRegistry';
 
-type TabKey = 'SOA' | 'IT_OPS' | 'ASSETS' | 'RISKS' | 'INCIDENTS' | 'LEGAL';
+type TabKey = 'IT_OPS' | 'ASSETS' | 'RISKS' | 'INCIDENTS' | 'SOA';
 
 export const IsmsGovernancePage: React.FC = () => {
+  const { t } = useTranslation('isms');
   const navigate = useNavigate();
   const [data, setData] = useState<IsmsOverviewResponse | null>(null);
-  const [tab, setTab] = useState<TabKey>('LEGAL');
+  const [tab, setTab] = useState<TabKey>('IT_OPS');
   const [scopeTier, setScopeTier] = useState('TRAN_OFFICE');
   const [assetCat, setAssetCat] = useState('ALL');
   const [soaTheme, setSoaTheme] = useState('ALL');
   const [soaQuery, setSoaQuery] = useState('');
   const [totpCode, setTotpCode] = useState('');
   const [notice, setNotice] = useState('');
+  const [selectedAssetCode, setSelectedAssetCode] = useState<string | null>(null);
+  const [schemaModalOpen, setSchemaModalOpen] = useState(false);
+  const [itLedgers, setItLedgers] = useState<SmartLedgerDoc[]>([]);
+  const [ledgerRefreshKey, setLedgerRefreshKey] = useState(0);
+  const mainPanelRef = useRef<HTMLDivElement>(null);
 
   // Quick form states
   const [assetName, setAssetName] = useState('');
@@ -108,52 +123,96 @@ export const IsmsGovernancePage: React.FC = () => {
         <header className="rounded-2xl bg-slate-900 border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <button onClick={() => navigate('/')} className="inline-flex items-center gap-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-xs font-bold">
-              <Home className="w-4 h-4 text-sky-400" /> Trang chính
+              <Home className="w-4 h-4 text-sky-400" /> {t('header.home')}
             </button>
             <div>
               <h1 className="text-sm sm:text-base font-black text-white flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" /> Aegis ISMS Governance OS — ISO/IEC 27001:2022
+                <ShieldCheck className="w-4 h-4 text-emerald-400" /> {t('header.title')}
               </h1>
-              <p className="text-[11px] text-slate-400">Live Auto-Evidence • Ma trận Rủi ro 5x5 • AI Copilot CAPA • Phê duyệt TOTP 2FA & SHA-256</p>
+              <p className="text-[11px] text-slate-400">{t('header.subtitle')}</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs">
+            <LanguageSwitcher />
             <input
               value={totpCode}
               onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              placeholder="Mã 2FA (nếu duyệt)..."
+              placeholder="2FA TOTP..."
               maxLength={6}
-              className="w-40 rounded-xl bg-slate-950 border border-emerald-500/40 px-2.5 py-1.5 text-center font-mono font-bold tracking-widest text-white"
+              className="w-32 rounded-xl bg-slate-950 border border-emerald-500/40 px-2.5 py-1.5 text-center font-mono font-bold tracking-widest text-white"
             />
             <button onClick={() => navigate('/mission-hub')} className="px-3 py-2 rounded-xl bg-amber-600/20 border border-amber-500/40 text-amber-300 font-bold">Mission Hub</button>
-            <button onClick={async () => { const r = await ismsApi.publishPolicy(); setNotice(r.message); await load(); }} className="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold">Ban hành Chính sách (A.5.1)</button>
-            <button onClick={() => navigate('/dispatches')} className="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold">Công văn (/dispatches)</button>
-            <button onClick={() => navigate('/work-ledger')} className="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold">Sổ Việc (/work-ledger)</button>
+            <button onClick={async () => { const r = await ismsApi.publishPolicy(); setNotice(r.message); await load(); }} className="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold">Policy (A.5.1)</button>
+            <button onClick={() => navigate('/dispatches')} className="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold">/dispatches</button>
+            <button onClick={() => navigate('/work-ledger')} className="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold">/work-ledger</button>
+            <button
+              onClick={async () => {
+                const res = await omniworkApi.createIsmsItsm({
+                  title: 'ITSM Request from ISMS (/isms)',
+                  description: 'ITSM ticket originated from Information Security Management.',
+                  priority: 'HIGH',
+                  slaTargetHours: 8,
+                });
+                setNotice(`ITSM ${res.itemCode} (IT_ISMS_ONLY) -> OmniWork OS.`);
+              }}
+              className="px-3 py-2 rounded-xl bg-amber-600 text-white font-bold"
+            >
+              + ITSM (IT_ISMS_ONLY)
+            </button>
+            <button onClick={() => navigate('/omniwork')} className="px-3 py-2 rounded-xl bg-sky-600 text-white font-bold">{t('header.omniwork')}</button>
           </div>
         </header>
 
         {notice && <div className="rounded-xl border border-indigo-500/30 bg-indigo-950/40 px-4 py-2 text-xs font-semibold text-indigo-200">{notice}</div>}
 
-        {data && <IsmsOverviewCards data={data} onExport={handleExport} />}
+        {data && (
+          <IsmsOverviewCards
+            data={data}
+            onExport={handleExport}
+            onNavigateTab={(targetTab) => {
+              setTab(targetTab);
+              setTimeout(() => mainPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+            }}
+          />
+        )}
 
-        <div className="flex flex-wrap gap-2 text-xs">
-          {([
-            ['LEGAL', `1. Văn bản Pháp lý (${data?.legalDocs?.length ?? 0})`],
-            ['ASSETS', `2. Tài sản CNTT 5 Bậc (${data?.assets.length ?? 0})`],
-            ['SOA', '3. Bảng SoA 93 Controls (ISO 27001)'],
-            ['IT_OPS', '4. Vận hành Sổ IT (Auto-Cascade)'],
-            ['RISKS', '5. Đánh giá Rủi ro 5x5 & RTP'],
-            ['INCIDENTS', '6. Sự cố P1-P4 & Leo thang'],
-          ] as [TabKey, string][]).map(([k, label]) => (
-            <button key={k} onClick={() => setTab(k)} className={`px-3.5 py-2 rounded-xl font-black ${tab === k ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-400 border border-slate-800'}`}>
-              {label}
-            </button>
-          ))}
+        <div ref={mainPanelRef} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-900 border border-slate-800 px-4 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-black text-emerald-400 uppercase tracking-wider">Phân hệ / Loại Sổ ISMS:</span>
+            <select
+              value={tab}
+              onChange={(e) => setTab(e.target.value as TabKey)}
+              className="w-full sm:w-auto sm:min-w-[300px] max-w-full rounded-xl bg-slate-950 border border-emerald-500/40 px-3.5 py-2 font-black text-white"
+            >
+              <option value="IT_OPS">{t('tabs.IT_OPS')}</option>
+              <option value="ASSETS">{t('tabs.ASSETS')} ({(data?.assets.length ?? 0) + (data?.legalDocs?.length ?? 0)})</option>
+              <option value="RISKS">{t('tabs.RISKS')} ({data?.risks.length ?? 0})</option>
+              <option value="INCIDENTS">{t('tabs.INCIDENTS')} ({data?.incidents.length ?? 0})</option>
+              <option value="SOA">{t('tabs.SOA')}</option>
+            </select>
+          </div>
+          <span className="text-[11px] text-slate-400">
+            Tất cả Sổ IT &amp; ISO 27001 được cô lập bảo mật hoàn toàn tại /isms
+          </span>
         </div>
 
         <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 text-xs space-y-3">
           {tab === 'IT_OPS' && (
-            <ItAutomationPanel totpCode={totpCode} assets={data?.assets || []} onSuccess={async (msg) => { setNotice(msg); await load(); }} />
+            <div className="space-y-3">
+              <IsmsPeriodicReminderBar refreshKey={ledgerRefreshKey} onNotice={setNotice} />
+              <IsmsWeeklyOpsBanner
+                ledgers={itLedgers}
+                incidents={data?.incidents || []}
+                totpCode={totpCode}
+                onUpdated={async (msg) => { setNotice(msg); await load(); setLedgerRefreshKey((k) => k + 1); }}
+              />
+              <ItAutomationPanel
+                totpCode={totpCode}
+                assets={data?.assets || []}
+                onSuccess={async (msg) => { setNotice(msg); await load(); setLedgerRefreshKey((k) => k + 1); }}
+              />
+              <IsmsItLedgerViewer refreshKey={ledgerRefreshKey} onLedgersLoaded={setItLedgers} />
+            </div>
           )}
           {tab === 'SOA' && (
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
@@ -170,68 +229,130 @@ export const IsmsGovernancePage: React.FC = () => {
           {tab === 'SOA' && data?.controls
             .filter((c) => (soaTheme === 'ALL' || c.theme.startsWith(soaTheme)) && (!soaQuery.trim() || `${c.controlId} ${c.title} ${c.evidenceSource}`.toLowerCase().includes(soaQuery.toLowerCase())))
             .map((c) => (
-            <div key={c.controlId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2.5">
-              <div>
-                <div className="font-black text-white">{c.controlId} — {c.title}</div>
-                <div className="text-[11px] text-slate-400">{c.theme} • Bằng chứng: <span className="text-sky-300">{c.evidenceSource}</span></div>
+              <div key={c.controlId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2.5">
+                <div>
+                  <div className="font-black text-white">{c.controlId} — {c.title}</div>
+                  <div className="text-[11px] text-slate-400">{c.theme} • Bằng chứng: <span className="text-sky-300">{c.evidenceSource}</span></div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {c.autoEvidence && <span className="rounded-lg bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">Auto-Evidence</span>}
+                  <select
+                    value={c.status}
+                    onChange={async (e) => { await ismsApi.toggleSoa({ controlId: c.controlId, status: e.target.value, applicable: c.applicable, evidenceSource: c.evidenceSource }); await load(); }}
+                    className="rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 font-bold text-slate-200"
+                  >
+                    <option value="VERIFIED_AUTO">VERIFIED_AUTO</option>
+                    <option value="IMPLEMENTED">IMPLEMENTED</option>
+                    <option value="IN_PROGRESS">IN_PROGRESS</option>
+                    <option value="PLANNED">PLANNED</option>
+                  </select>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                {c.autoEvidence && <span className="rounded-lg bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">Auto-Evidence</span>}
-                <select
-                  value={c.status}
-                  onChange={async (e) => { await ismsApi.toggleSoa({ controlId: c.controlId, status: e.target.value, applicable: c.applicable, evidenceSource: c.evidenceSource }); await load(); }}
-                  className="rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 font-bold text-slate-200"
-                >
-                  <option value="VERIFIED_AUTO">VERIFIED_AUTO</option>
-                  <option value="IMPLEMENTED">IMPLEMENTED</option>
-                  <option value="IN_PROGRESS">IN_PROGRESS</option>
-                  <option value="PLANNED">PLANNED</option>
-                </select>
-              </div>
-            </div>
-          ))}
+            ))}
 
           {tab === 'ASSETS' && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
                 <div className="flex flex-wrap gap-1.5">
-                  {[['ALL', 'Tất cả'], ['SYSTEM', 'Hệ thống (Mẫu 01)'], ['SOFTWARE', 'Phần mềm (Mẫu 02)'], ['PHYSICAL', 'Vật lý (Mẫu 03)'], ['DATA', 'Dữ liệu (Mẫu 04)']].map(([k, lbl]) => (
+                  {[
+                    ['ALL', `Tất cả (${data?.assets.length ?? 0})`],
+                    ['SYSTEM', '1. Hệ thống (Mẫu 01)'],
+                    ['SOFTWARE', '2. Phần mềm & App (Mẫu 02)'],
+                    ['PHYSICAL', '3. Vật lý & PC (Mẫu 03)'],
+                    ['PMC_ONLY', '🛡️ Thiết bị trong PMC (PMC-02/AD-06)'],
+                    ['DATA', '4. Dữ liệu (Mẫu 04)'],
+                    ['LEGAL', `5. Văn bản Pháp lý (${data?.legalDocs?.length ?? 0})`],
+                  ].map(([k, lbl]) => (
                     <button key={k} onClick={() => setAssetCat(k)} className={`px-2.5 py-1 rounded-lg font-bold ${assetCat === k ? 'bg-sky-600 text-white' : 'bg-slate-950 text-slate-400'}`}>{lbl}</button>
                   ))}
                 </div>
-                <label className="cursor-pointer rounded-xl bg-amber-600 hover:bg-amber-500 px-3 py-1.5 font-black text-white">
-                  Import DanhMucTaiSanCNTT.xlsx
-                  <input type="file" accept=".xlsx" className="hidden" onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    const res = await ismsApi.importAssetsExcel(f);
-                    setNotice(`Đã nạp ${res.importedCount} TSCNTT (HTTT: ${res.systemsCount}, PM: ${res.softwareCount}, Vật lý: ${res.physicalCount}, Dữ liệu: ${res.dataCount}) • Cảnh báo hết BH: ${res.outOfWarrantyCount}`);
-                    await load();
-                  }} />
-                </label>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <input value={assetName} onChange={(e) => setAssetName(e.target.value)} placeholder="Tên tài sản (VD: Máy chủ Dell T620, CSDL Khách hàng...)" className="flex-1 min-w-[220px] rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
-                <select value={assetClass} onChange={(e) => setAssetClass(e.target.value)} className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-amber-300 font-bold">
-                  <option value="PUBLIC">PUBLIC (Công khai)</option>
-                  <option value="INTERNAL">INTERNAL (Nội bộ)</option>
-                  <option value="CONFIDENTIAL">CONFIDENTIAL (Mật)</option>
-                  <option value="RESTRICTED">RESTRICTED (Tuyệt mật)</option>
-                </select>
-                <button onClick={() => void addAsset()} className="inline-flex items-center gap-1 rounded-xl bg-sky-600 px-4 py-2 font-black text-white"><Plus className="w-4 h-4" /> Thêm Tài sản</button>
-              </div>
-              {data?.assets.filter((a) => assetCat === 'ALL' || a.category === assetCat).map((a) => (
-                <div key={a.id} className="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="font-bold text-white">{a.assetCode ? `[${a.assetCode}] ` : ''}{a.name}</div>
-                    <div className="text-[11px] text-slate-400">{a.category} {a.location ? `• ${a.location}` : ''} {a.warrantyStatus ? `• BH: ${a.warrantyStatus}` : ''} {a.owner ? `• ${a.owner}` : ''}</div>
-                    {a.lifecycleHistory && a.lifecycleHistory.length > 0 && (
-                      <div className="text-[10px] text-emerald-300 mt-0.5">Lịch sử gần nhất: {a.lifecycleHistory[0]}</div>
-                    )}
-                  </div>
-                  <span className="text-amber-300 font-black">{a.classification}</span>
+                <div className="flex flex-wrap gap-2">
+                  <label className="cursor-pointer rounded-xl bg-amber-600 hover:bg-amber-500 px-3 py-1.5 font-black text-white">
+                    Import DanhMucTaiSanCNTT.xlsx
+                    <input type="file" accept=".xlsx" className="hidden" onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      const res = await ismsApi.importAssetsExcel(f);
+                      e.target.value = '';
+                      setNotice(`Đã nạp ${res.importedCount} TSCNTT (HTTT: ${res.systemsCount}, PM: ${res.softwareCount}, Vật lý: ${res.physicalCount} [PC/Laptop: ${res.pcCount ?? 0}], Dữ liệu: ${res.dataCount}) • Cảnh báo hết BH: ${res.outOfWarrantyCount}`);
+                      await load();
+                    }} />
+                  </label>
+                  <button
+                    onClick={() => void ismsApi.exportAssetsExcel()}
+                    className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 font-black text-white"
+                  >
+                    Xuất DanhMucTaiSanCNTT.xlsx
+                  </button>
+                  <button
+                    onClick={async () => {
+                      const r = await ismsApi.syncUnifiedGraph();
+                      setNotice(`Đã đồng bộ ${r.syncedAssets} tài sản hợp nhất & ${r.builtRelations} cạnh đồ thị (/dispatches & /app-vault).`);
+                    }}
+                    className="rounded-xl bg-sky-600 hover:bg-sky-500 px-3 py-1.5 font-black text-white"
+                  >
+                    Đồng bộ Đồ thị
+                  </button>
+                  <button
+                    onClick={() => setSchemaModalOpen(true)}
+                    className="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 font-black text-white"
+                  >
+                    Trường JSONB
+                  </button>
                 </div>
-              ))}
+              </div>
+              {assetCat === 'LEGAL' ? (
+                <IsmsLegalHierarchyPanel
+                  docs={data?.legalDocs || []}
+                  scopeTier={scopeTier}
+                  totpCode={totpCode}
+                  crudap={data?.callerCrudap}
+                  onChangeTier={setScopeTier}
+                  onNotice={setNotice}
+                  onReload={() => load(scopeTier)}
+                />
+              ) : (
+                <>
+                  <div className="flex flex-wrap gap-2">
+                    <input value={assetName} onChange={(e) => setAssetName(e.target.value)} placeholder="Tên tài sản (VD: Máy chủ Dell T620, CSDL Khách hàng...)" className="flex-1 min-w-[220px] rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
+                    <select value={assetClass} onChange={(e) => setAssetClass(e.target.value)} className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-amber-300 font-bold">
+                      <option value="PUBLIC">PUBLIC (Công khai)</option>
+                      <option value="INTERNAL">INTERNAL (Nội bộ)</option>
+                      <option value="CONFIDENTIAL">CONFIDENTIAL (Mật)</option>
+                      <option value="RESTRICTED">RESTRICTED (Tuyệt mật)</option>
+                    </select>
+                    <button onClick={() => void addAsset()} className="inline-flex items-center gap-1 rounded-xl bg-sky-600 px-4 py-2 font-black text-white"><Plus className="w-4 h-4" /> Thêm Tài sản</button>
+                  </div>
+                  {data?.assets.filter((a) => assetCat === 'ALL' || (assetCat === 'PMC_ONLY' ? a.inServerRoom : a.category === assetCat)).map((a) => (
+                    <div key={a.id} className="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-white flex flex-wrap items-center gap-1.5">
+                          <span>{a.assetCode ? `[${a.assetCode}] ` : ''}{a.name}</span>
+                          {a.monitoringProfile === 'PMC_02_AND_AD_06' && (
+                            <span className="px-1.5 py-0.5 rounded bg-violet-500/20 border border-violet-500/40 text-violet-300 text-[10px] font-black">PMC-02 + AD-06</span>
+                          )}
+                          {a.monitoringProfile === 'PMC_02' && (
+                            <span className="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-black">PMC-02</span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-slate-400">{a.category} {a.location ? `• ${a.location}` : ''} {a.warrantyStatus ? `• BH: ${a.warrantyStatus}` : ''} {a.owner ? `• ${a.owner}` : ''}</div>
+                        {a.lifecycleHistory && a.lifecycleHistory.length > 0 && (
+                          <div className="text-[10px] text-emerald-300 mt-0.5">Lịch sử gần nhất: {a.lifecycleHistory[0]}</div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-amber-300 font-black">{a.classification}</span>
+                        <button
+                          onClick={() => setSelectedAssetCode(a.assetCode || a.id)}
+                          className="rounded-lg bg-sky-600/80 hover:bg-sky-500 px-2.5 py-1 text-[11px] font-black text-white"
+                        >
+                          Xem &amp; Đồ thị
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </>
+              )}
             </>
           )}
 
@@ -290,20 +411,19 @@ export const IsmsGovernancePage: React.FC = () => {
               ))}
             </>
           )}
-
-          {tab === 'LEGAL' && (
-            <IsmsLegalHierarchyPanel
-              docs={data?.legalDocs || []}
-              scopeTier={scopeTier}
-              totpCode={totpCode}
-              crudap={data?.callerCrudap}
-              onChangeTier={setScopeTier}
-              onNotice={setNotice}
-              onReload={() => load(scopeTier)}
-            />
-          )}
         </div>
       </div>
+
+      <UnifiedAssetDetailModal
+        assetCodeOrId={selectedAssetCode}
+        onClose={() => setSelectedAssetCode(null)}
+        onSaved={(msg) => { setNotice(msg); void load(scopeTier); }}
+      />
+      <AssetSchemaManagerModal
+        open={schemaModalOpen}
+        onClose={() => setSchemaModalOpen(false)}
+        onSaved={(msg) => setNotice(msg)}
+      />
     </div>
   );
 };

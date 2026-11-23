@@ -1,0 +1,29 @@
+{
+  "header": {
+    "title": "Aegis ISMS — Information Security & IT Operations Governance",
+    "subtitle": "ISO/IEC 27001:2022 · Unified Asset Graph · 2-Tier PMC-02 + AD-06 Inspection",
+    "home": "Home",
+    "omniwork": "OmniWork OS",
+    "exportAudit": "Export Audit Bundle"
+  },
+  "tabs": {
+    "IT_OPS": "1. IT Operations & Secure IT Ledgers",
+    "ASSETS": "2. IT Assets & Unified Legal Graph",
+    "RISKS": "3. Risk Management & RTP (ISO 27001)",
+    "INCIDENTS": "4. Security Incidents & CAPA",
+    "SOA": "5. Statement of Applicability (SoA 93 Controls)"
+  },
+  "kpi": {
+    "compliance": "ISO 27001:2022 Compliance",
+    "highRisks": "High / Critical Risks",
+    "openCapa": "Open Incidents & CAPA",
+    "auditSeal": "SHA-256 Audit Records"
+  },
+  "itOps": {
+    "panelTitle": "Unified 2-Tier Server Room Inspection (PMC-02 + AD-06)",
+    "recordBtn": "Record Daily Check",
+    "mobileScan": "Mobile PMC Scan",
+    "gpsBtn": "Capture GPS & Map",
+    "offlineSaved": "Offline: Queued locally and will auto-sync when online."
+  }
+}

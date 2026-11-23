@@ -1,0 +1,29 @@
+{
+  "header": {
+    "title": "Aegis ISMS — 情報セキュリティ＆IT運用ガバナンス",
+    "subtitle": "ISO/IEC 27001:2022 · 統合資産グラフ · 2層 PMC-02 + AD-06 点検",
+    "home": "ホーム",
+    "omniwork": "OmniWork OS",
+    "exportAudit": "監査パッケージ出力"
+  },
+  "tabs": {
+    "IT_OPS": "1. IT運用・セキュアIT台帳",
+    "ASSETS": "2. IT資産＆統合法令グラフ",
+    "RISKS": "3. リスク管理＆RTP (ISO 27001)",
+    "INCIDENTS": "4. セキュリティインシデント＆CAPA",
+    "SOA": "5. 適用宣言書 (SoA 93管理策)"
+  },
+  "kpi": {
+    "compliance": "ISO 27001:2022 準拠率",
+    "highRisks": "高・重大リスク",
+    "openCapa": "未解決インシデント＆CAPA",
+    "auditSeal": "SHA-256 監査記録"
+  },
+  "itOps": {
+    "panelTitle": "2層統合サーバールーム点検 (PMC-02 + AD-06)",
+    "recordBtn": "日次点検を記録",
+    "mobileScan": "モバイルPMC撮影",
+    "gpsBtn": "GPS座標・地図を記録",
+    "offlineSaved": "オフライン: ローカルキューに保存しました。接続時に自動同期します。"
+  }
+}

@@ -29,6 +29,8 @@ namespace Aegis.API.Controllers
         public string SystemName { get; set; } = string.Empty;
         public string Owner { get; set; } = string.Empty;
         public string ControlNote { get; set; } = string.Empty;
+        public bool InServerRoom { get; set; }
+        public string MonitoringProfile { get; set; } = "NONE";
         public List<string> LifecycleHistory { get; set; } = new();
         public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     }
@@ -198,7 +200,22 @@ namespace Aegis.API.Controllers
                 .Where(k => ledgerRows.Any(r => r.SynonymsJson.Contains(k, StringComparison.OrdinalIgnoreCase)))
                 .ToList();
 
-            var assets = DeserializeList<IsmsAssetDto>(rows.Where(r => r.CoordinateType == AssetType));
+            var assets = DeserializeList<IsmsAssetDto>(rows.Where(r => r.CoordinateType == AssetType))
+                .Select(a =>
+                {
+                    if (string.IsNullOrWhiteSpace(a.MonitoringProfile) || a.MonitoringProfile == "NONE")
+                    {
+                        var (inPmc, profile) = ItAssetExcelParser.InferMonitoringProfile(
+                            a.Category, a.Name, a.Location, a.SystemName, a.ControlNote, a.Id);
+                        if (inPmc)
+                        {
+                            a.InServerRoom = true;
+                            a.MonitoringProfile = profile;
+                        }
+                    }
+                    return a;
+                })
+                .ToList();
             var risks = DeserializeList<IsmsRiskDto>(rows.Where(r => r.CoordinateType == RiskType));
             var incidents = DeserializeList<IsmsIncidentDto>(rows.Where(r => r.CoordinateType == IncidentType));
 
@@ -293,6 +310,8 @@ namespace Aegis.API.Controllers
                     SystemName = p.SystemName,
                     Owner = p.Owner,
                     ControlNote = p.ControlNote,
+                    InServerRoom = p.InServerRoom,
+                    MonitoringProfile = p.MonitoringProfile,
                     UpdatedAt = DateTimeOffset.UtcNow
                 };
                 await UpsertPresetAsync(AssetType, "ISMS_ASSET", dto.Id, dto.Name, dto, ct);
@@ -329,9 +348,38 @@ namespace Aegis.API.Controllers
                 systemsCount = parsed.Count(p => p.Category == "SYSTEM"),
                 softwareCount = parsed.Count(p => p.Category == "SOFTWARE"),
                 physicalCount = parsed.Count(p => p.Category == "PHYSICAL"),
+                pcCount = parsed.Count(p => p.Id.StartsWith("ast-pc-")),
                 dataCount = parsed.Count(p => p.Category == "DATA"),
                 outOfWarrantyCount = outOfWarranty
             });
+        }
+
+        [HttpGet("assets/export-excel")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ExportAssetsExcel(CancellationToken ct)
+        {
+            var rows = await _db.TenantCoordinatePresets
+                .AsNoTracking()
+                .Where(p => p.TenantId == _tenant.CurrentTenantId && p.CoordinateType == AssetType)
+                .ToListAsync(ct);
+
+            var assets = DeserializeList<IsmsAssetDto>(rows).Select(a => new ParsedItAssetItem
+            {
+                Id = a.Id,
+                AssetCode = a.AssetCode,
+                Name = a.Name,
+                Category = a.Category,
+                Classification = a.Classification,
+                Location = a.Location,
+                WarrantyStatus = a.WarrantyStatus,
+                SystemName = a.SystemName,
+                Owner = a.Owner,
+                ControlNote = a.ControlNote
+            });
+
+            var bytes = ItAssetExcelParser.ExportDanhMucTaiSan(assets);
+            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"DanhMucTaiSanCNTT_{DateTime.UtcNow:yyyyMMdd}.xlsx");
         }
 
         [HttpPost("risks")]
@@ -581,7 +629,10 @@ namespace Aegis.API.Controllers
 
         [HttpPost("import-phap-ly-app")]
         [AllowAnonymous]
-        public async Task<IActionResult> ImportPhapLyAppExcel(Microsoft.AspNetCore.Http.IFormFile file, CancellationToken ct)
+        public async Task<IActionResult> ImportPhapLyAppExcel(
+            Microsoft.AspNetCore.Http.IFormFile file,
+            [FromQuery] bool replaceLegalDocs = true,
+            CancellationToken ct = default)
         {
             if (file == null || file.Length == 0)
                 return BadRequest(new { error = "Vui lòng chọn file Pháp lý- App.xlsx." });
@@ -593,10 +644,58 @@ namespace Aegis.API.Controllers
             if (legalDocs.Count == 0 && apps.Count == 0)
                 return BadRequest(new { error = "Không đọc được sheet 1.VBPhapLy hoặc 3.App." });
 
+            int deletedLegalDocsCount = 0;
+            if (replaceLegalDocs && legalDocs.Count > 0)
+            {
+                var existingLegalRows = await _db.TenantCoordinatePresets
+                    .Where(t => t.TenantId == _tenant.CurrentTenantId && t.CoordinateType == LegalDocType)
+                    .ToListAsync(ct);
+                deletedLegalDocsCount = existingLegalRows.Count;
+                if (deletedLegalDocsCount > 0)
+                {
+                    _db.TenantCoordinatePresets.RemoveRange(existingLegalRows);
+                    await _db.SaveChangesAsync(ct);
+                }
+            }
+
             foreach (var d in legalDocs)
             {
                 await UpsertPresetAsync(LegalDocType, "ISMS_LEGAL", d.Id, d.Title, d, ct);
             }
+
+            // Extract IT Systems from 1.VBPhapLy and add missing ones to ISMS Asset Inventory
+            var extractedSystems = LegalAndAppImportHelper.ExtractItSystemsFromLegalDocs(legalDocs);
+            var existingAssetRows = await _db.TenantCoordinatePresets
+                .AsNoTracking()
+                .Where(t => t.TenantId == _tenant.CurrentTenantId && t.CoordinateType == AssetType)
+                .ToListAsync(ct);
+            var existingAssetNames = DeserializeList<IsmsAssetDto>(existingAssetRows)
+                .SelectMany(a => new[] { a.Name?.Trim(), a.SystemName?.Trim() })
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            int systemsAddedCount = 0;
+            foreach (var sys in extractedSystems)
+            {
+                if (existingAssetNames.Contains(sys.Name)) continue;
+                var assetDto = new IsmsAssetDto
+                {
+                    Id = sys.Id,
+                    AssetCode = sys.AssetCode,
+                    Name = sys.Name,
+                    Category = "SYSTEM",
+                    Classification = "INTERNAL",
+                    Location = "Hệ thống CNTT (Trích xuất từ Pháp lý- App.xlsx)",
+                    SystemName = sys.Name,
+                    Owner = "Phòng CNTT",
+                    ControlNote = $"Tự động bổ sung từ sheet 1.VBPhapLy ({sys.DocCount} văn bản pháp lý liên quan)",
+                    UpdatedAt = DateTimeOffset.UtcNow
+                };
+                await UpsertPresetAsync(AssetType, "ISMS_ASSET", assetDto.Id, assetDto.Name, assetDto, ct);
+                existingAssetNames.Add(sys.Name);
+                systemsAddedCount++;
+            }
+
             foreach (var a in apps)
             {
                 var dto = new AppCatalogDto
@@ -619,8 +718,10 @@ namespace Aegis.API.Controllers
 
             return Ok(new
             {
+                deletedLegalDocsCount,
                 legalDocsCount = legalDocs.Count,
                 appsCount = apps.Count,
+                systemsAddedCount,
                 nationalCount = legalDocs.Count(d => d.HierarchyTier == "NATIONAL"),
                 sectorCount = legalDocs.Count(d => d.HierarchyTier == "SECTOR"),
                 orgCount = legalDocs.Count(d => d.HierarchyTier == "ORG")
@@ -674,6 +775,238 @@ namespace Aegis.API.Controllers
             await UpsertPresetAsync("AEGIS_OFFICIAL_DISPATCH", "DISPATCH", id, dispatchPayload.Title, dispatchPayload, ct);
             await SyncIsmsTaskToLedgerAsync($"isms-policy-{id}", "[ISO 27001 A.5.1] Phổ biến & xác nhận Chính sách ATTT", "Toàn thể nhân sự", due, "Đọc & ký xác nhận Chính sách ATTT", ct);
             return Ok(new { dispatchId = id, dueDate = due, message = "Đã phát hành dự thảo Chính sách ATTT sang /dispatches & tạo đầu việc /work-ledger." });
+        }
+
+        [HttpPost("it-events/operation")]
+        [AllowAnonymous]
+        public async Task<IActionResult> TriggerUnifiedItOperation(
+            [FromBody] ItLedgerAutomationHelper.ItDailyOperationRequest req,
+            CancellationToken ct)
+        {
+            var totpError = await ValidateCallerTotpIfEnabledAsync(req?.TotpCode, ct);
+            if (totpError != null) return totpError;
+
+            var cascade = ItLedgerAutomationHelper.BuildUnifiedItOperationCascade(req ?? new());
+            foreach (var entry in cascade.Entries)
+            {
+                object[] cols = entry.LedgerKind switch
+                {
+                    "PMC_SERVER_ROOM" => new object[]
+                    {
+                        new { key = "dueDate", label = "Ngày/Giờ", type = "text" },
+                        new { key = "assignee", label = "Cán bộ IT", type = "text" },
+                        new { key = "task", label = "Mục đích / Tác vụ (Auto PMC-01)", type = "text" },
+                        new { key = "temp", label = "Nhiệt độ / Độ ẩm", type = "text" },
+                        new { key = "status", label = "Trạng thái", type = "status", options = new[] { "Bình thường", "Cảnh báo nhẹ", "Đang xử lý", "Hoàn thành" } }
+                    },
+                    "PMC_DEVICE_CHECK" => new object[]
+                    {
+                        new { key = "dueDate", label = "Ngày/Giờ", type = "text" },
+                        new { key = "assignee", label = "Cán bộ kiểm tra", type = "text" },
+                        new { key = "task", label = "Nhóm thiết bị PMC", type = "text" },
+                        new { key = "detail", label = "Chi tiết kiểm tra", type = "text" },
+                        new { key = "status", label = "Tình trạng", type = "status", options = new[] { "Bình thường", "Cảnh báo nhẹ", "Lỗi phần cứng" } }
+                    },
+                    "PMC_BACKUP_03" => new object[]
+                    {
+                        new { key = "dueDate", label = "Ngày/Giờ", type = "text" },
+                        new { key = "assignee", label = "Người thực hiện", type = "text" },
+                        new { key = "task", label = "Hệ thống / CSDL sao lưu", type = "text" },
+                        new { key = "backupType", label = "Loại sao lưu", type = "text" },
+                        new { key = "status", label = "Kết quả", type = "status", options = new[] { "Thành công", "Cảnh báo", "Lỗi" } }
+                    },
+                    "PMC_CHANGE_04" => new object[]
+                    {
+                        new { key = "dueDate", label = "Ngày/Giờ", type = "text" },
+                        new { key = "assignee", label = "Người thực hiện", type = "text" },
+                        new { key = "task", label = "Thiết bị / Hệ thống", type = "text" },
+                        new { key = "detail", label = "Cài đặt / Lắp đặt / Sửa chữa / Thay thế", type = "text" },
+                        new { key = "status", label = "Trạng thái", type = "status", options = new[] { "Hoàn thành", "Đang xử lý" } }
+                    },
+                    "AD_OPERATIONS_06" => new object[]
+                    {
+                        new { key = "dueDate", label = "Ngày/Giờ", type = "text" },
+                        new { key = "assignee", label = "Quản trị viên", type = "text" },
+                        new { key = "task", label = "Nội dung vận hành / quản trị AD", type = "text" },
+                        new { key = "target", label = "Đối tượng (Server / User AD)", type = "text" },
+                        new { key = "status", label = "Trạng thái", type = "status", options = new[] { "Bình thường", "Hoàn thành", "Cảnh báo" } }
+                    },
+                    _ => new object[]
+                    {
+                        new { key = "task", label = "Thiết bị / Hệ thống", type = "text" },
+                        new { key = "mode", label = "Hình thức", type = "text" },
+                        new { key = "dueDate", label = "Ngày thực hiện", type = "text" },
+                        new { key = "assignee", label = "Cán bộ IT", type = "text" },
+                        new { key = "status", label = "Trạng thái", type = "status", options = new[] { "Đang thực hiện", "Hoàn thành" } }
+                    }
+                };
+                await AppendItLedgerRowAsync(entry.LedgerId, entry.LedgerKind, entry.LedgerTitle, cols, entry.Cells, ct);
+            }
+
+            if (!string.IsNullOrWhiteSpace(req?.AssetId))
+            {
+                var row = await FindPresetAsync(AssetType, req.AssetId, ct);
+                var asset = row != null ? JsonSerializer.Deserialize<IsmsAssetDto>(row.SynonymsJson, JsonOpts) : null;
+                if (row != null && asset != null)
+                {
+                    asset.LifecycleHistory.Insert(0, $"[{cascade.Timestamp}] {req.OperationType}: {req.ActionDetail} ({req.OperatorName})");
+                    asset.UpdatedAt = DateTimeOffset.UtcNow;
+                    row.SynonymsJson = JsonSerializer.Serialize(asset, JsonOpts);
+                    await _db.SaveChangesAsync(ct);
+                }
+            }
+
+            var faultyServers = req?.ServerChecks?.Where(s => s.Status != "Bình thường").ToList() ?? new();
+            var faultyPmc = req?.Pmc02Checks?.Where(c => c.Status != "OK" && c.Status != "Bình thường").ToList() ?? new();
+            var faultyAd = req?.Ad06Checks?.Where(c => c.Status != "OK" && c.Status != "Bình thường").ToList() ?? new();
+            bool hasProblem = !string.IsNullOrWhiteSpace(req?.IssueNote)
+                || faultyServers.Count > 0 || faultyPmc.Count > 0 || faultyAd.Count > 0
+                || (req?.EquipmentHealth?.Contains("Bình thường", StringComparison.OrdinalIgnoreCase) == false && !string.IsNullOrWhiteSpace(req?.EquipmentHealth))
+                || (req?.AdHealth?.Contains("Bình thường", StringComparison.OrdinalIgnoreCase) == false && !string.IsNullOrWhiteSpace(req?.AdHealth));
+            if (hasProblem && req != null)
+            {
+                string incId = $"inc-it-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
+                string sev = (req.EquipmentHealth?.Contains("Lỗi", StringComparison.OrdinalIgnoreCase) == true
+                    || faultyServers.Any(s => s.Status.Contains("Lỗi", StringComparison.OrdinalIgnoreCase))
+                    || faultyPmc.Any(c => c.Status.Contains("Error", StringComparison.OrdinalIgnoreCase) || c.Status.Contains("Lỗi", StringComparison.OrdinalIgnoreCase))
+                    || faultyAd.Any(c => c.Status.Contains("Error", StringComparison.OrdinalIgnoreCase) || c.Status.Contains("Lỗi", StringComparison.OrdinalIgnoreCase)))
+                    ? "P2" : "P3";
+                string serverSummary = faultyAd.Count > 0
+                    ? string.Join("; ", faultyAd.Select(c => $"[{c.AssetCode}] {c.CheckContent}: {c.EvidenceSummary} | Kiến nghị: {c.Recommendation}".Trim()))
+                    : faultyPmc.Count > 0
+                        ? string.Join("; ", faultyPmc.Select(c => $"[{c.AssetCode}] {c.DeviceName}: {c.Status} {c.EvidenceSummary}".Trim()))
+                        : faultyServers.Count > 0
+                            ? string.Join("; ", faultyServers.Select(s => $"[{s.AssetCode}] {s.AssetName}: {string.Join(", ", s.IssueTags ?? new())} {s.Note}".Trim()))
+                            : req.TargetName;
+                var inc = new IsmsIncidentDto
+                {
+                    Id = incId,
+                    Title = $"[Auto-PMC/AD] {serverSummary}",
+                    Description = string.IsNullOrWhiteSpace(req.IssueNote) ? $"Phát hiện bất thường khi kiểm tra PMC/AD ({cascade.CorrelationId}): {serverSummary}" : req.IssueNote.Trim(),
+                    Severity = sev,
+                    AffectedAppCode = faultyAd.FirstOrDefault()?.AssetCode ?? faultyPmc.FirstOrDefault()?.AssetCode ?? faultyServers.FirstOrDefault()?.AssetCode ?? req.TargetName,
+                    MappedControls = new List<string> { "A.7.5", "A.7.13", "A.8.15" },
+                    ContainmentAction = "Đã ghi nhận ảnh/bằng chứng PMC & phân tích xử lý",
+                    Status = "OPEN_CAPA",
+                    UpdatedAt = DateTimeOffset.UtcNow,
+                    AuditSeal = cascade.AuditSeal
+                };
+                await UpsertPresetAsync(IncidentType, "ISMS_INCIDENT", inc.Id, inc.Title, inc, ct);
+            }
+
+            return Ok(cascade);
+        }
+
+        public class Ad06ChecklistConfigDto
+        {
+            public string AssetCode { get; set; } = string.Empty;
+            public List<string> Items { get; set; } = new();
+        }
+
+        [HttpGet("ad06-checklists")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetAd06Checklists(CancellationToken ct)
+        {
+            var rows = await _db.TenantCoordinatePresets
+                .AsNoTracking()
+                .Where(p => p.TenantId == _tenant.CurrentTenantId && p.CoordinateType == "AEGIS_AD06_CHECKLIST")
+                .ToListAsync(ct);
+
+            var map = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var r in rows)
+            {
+                try
+                {
+                    var items = JsonSerializer.Deserialize<List<string>>(r.SynonymsJson, JsonOpts);
+                    if (items != null) map[r.PresetCode] = items;
+                }
+                catch { }
+            }
+            return Ok(map);
+        }
+
+        [HttpPost("ad06-checklists")]
+        [AllowAnonymous]
+        public async Task<IActionResult> SaveAd06Checklist([FromBody] Ad06ChecklistConfigDto dto, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(dto.AssetCode))
+                return BadRequest(new { error = "AssetCode là bắt buộc." });
+            var cleanItems = dto.Items.Where(i => !string.IsNullOrWhiteSpace(i)).Select(i => i.Trim()).Distinct().ToList();
+            await UpsertPresetAsync("AEGIS_AD06_CHECKLIST", "ISMS_AD06", dto.AssetCode.Trim(), dto.AssetCode.Trim(), cleanItems, ct);
+            return Ok(new { assetCode = dto.AssetCode.Trim(), items = cleanItems });
+        }
+
+        [HttpGet("it-schedules")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetItSchedules(CancellationToken ct)
+        {
+            var tenantId = _tenant.CurrentTenantId;
+            var presetRows = await _db.TenantCoordinatePresets
+                .AsNoTracking()
+                .Where(p => p.TenantId == tenantId && (p.CoordinateType == "AEGIS_IT_CADENCE" || p.CoordinateType == "AEGIS_SMART_LEDGER"))
+                .ToListAsync(ct);
+
+            var cadenceOverrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var r in presetRows.Where(x => x.CoordinateType == "AEGIS_IT_CADENCE"))
+            {
+                cadenceOverrides[r.PresetCode] = r.SynonymsJson.Trim('"');
+            }
+
+            var lastRunByLedger = new Dictionary<string, DateTimeOffset>(StringComparer.OrdinalIgnoreCase);
+            foreach (var r in presetRows.Where(x => x.CoordinateType == "AEGIS_SMART_LEDGER"))
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(r.SynonymsJson);
+                    if (!doc.RootElement.TryGetProperty("rows", out var rowsEl) || rowsEl.ValueKind != JsonValueKind.Array) continue;
+                    DateTimeOffset? latest = null;
+                    foreach (var rowEl in rowsEl.EnumerateArray())
+                    {
+                        if (rowEl.TryGetProperty("cells", out var cells) && cells.TryGetProperty("dueDate", out var dd))
+                        {
+                            if (DateTimeOffset.TryParse(dd.GetString(), out var dt) && (!latest.HasValue || dt > latest.Value))
+                                latest = dt;
+                        }
+                    }
+                    if (latest.HasValue) lastRunByLedger[r.PresetCode] = latest.Value;
+                }
+                catch { }
+            }
+
+            var result = ItLedgerAutomationHelper.GetDefaultItSchedules()
+                .Select(cfg =>
+                {
+                    var effCfg = cadenceOverrides.TryGetValue(cfg.LedgerId, out var ov) ? cfg with { Cadence = ov } : cfg;
+                    lastRunByLedger.TryGetValue(cfg.LedgerId, out var lastRun);
+                    return ItLedgerAutomationHelper.ComputeCadenceStatus(effCfg, lastRun == default ? null : lastRun);
+                })
+                .ToList();
+
+            return Ok(result);
+        }
+
+        public class UpdateItCadenceDto
+        {
+            public string LedgerId { get; set; } = string.Empty;
+            public string Cadence { get; set; } = "DAILY";
+        }
+
+        [HttpPost("it-schedules")]
+        [AllowAnonymous]
+        public async Task<IActionResult> SaveItSchedule([FromBody] UpdateItCadenceDto dto, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(dto.LedgerId)) return BadRequest(new { error = "LedgerId là bắt buộc." });
+            string cadence = ItLedgerAutomationHelper.CadenceDefs.ContainsKey(dto.Cadence ?? "") ? dto.Cadence!.ToUpperInvariant() : "AD_HOC";
+            await UpsertPresetAsync("AEGIS_IT_CADENCE", "ISMS_SCHEDULE", dto.LedgerId.Trim(), dto.LedgerId.Trim(), cadence, ct);
+            return Ok(new { ledgerId = dto.LedgerId.Trim(), cadence });
+        }
+
+        [HttpPost("it-events/analyze-photo")]
+        [AllowAnonymous]
+        public IActionResult AnalyzeHardwarePhoto([FromBody] ItLedgerAutomationHelper.PhotoAnalyzeRequest req)
+        {
+            var result = ItLedgerAutomationHelper.AnalyzeHardwarePhotoTelemetry(req ?? new());
+            return Ok(result);
         }
 
         [HttpPost("it-events/server-room-visit")]

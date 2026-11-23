@@ -217,6 +217,150 @@ namespace Aegis.UnitTests
             Assert.Equal("IPCAS", legalDocs[1].SystemScope); // fill-down worked!
             Assert.Single(apps);
             Assert.Equal("IPCAS", apps[0].Code);
+
+            var systems = LegalAndAppImportHelper.ExtractItSystemsFromLegalDocs(legalDocs);
+            Assert.Single(systems);
+            Assert.Equal("IPCAS", systems[0].Name);
+            Assert.Equal(2, systems[0].DocCount);
+        }
+
+        [Fact]
+        public void ItAssetExcelParser_ParsesMayPcWithNamTbAndExportsRoundTrip()
+        {
+            using var wb = new XSSFWorkbook();
+            var pc = wb.CreateSheet("TSVL-MayPC");
+            pc.CreateRow(0).CreateCell(0).SetCellValue("STT");
+            var r = pc.CreateRow(1);
+            r.CreateCell(0).SetCellValue(1);
+            r.CreateCell(1).SetCellValue("1401160027");
+            r.CreateCell(2).SetCellValue("Dell Optiplex 7040");
+            r.CreateCell(3).SetCellValue(2016);
+            r.CreateCell(5).SetCellValue("10.1.0.252");
+            r.CreateCell(6).SetCellValue("BRCD-WS000252");
+            r.CreateCell(7).SetCellValue("Windows 10");
+            r.CreateCell(9).SetCellValue("ungtranquoc1");
+            r.CreateCell(10).SetCellValue("Ban Giám Đốc");
+            r.CreateCell(11).SetCellValue("x");
+
+            var namTb = wb.CreateSheet("NămTB");
+            namTb.CreateRow(0).CreateCell(0).SetCellValue("Phân loại");
+            var n1 = namTb.CreateRow(1);
+            n1.CreateCell(1).SetCellValue("Dell Optiplex 7040");
+            n1.CreateCell(2).SetCellValue(2016);
+            n1.CreateCell(3).SetCellValue(10);
+            n1.CreateCell(4).SetCellValue("Cấu hình thấp không đủ Win 11");
+
+            using var ms = new MemoryStream();
+            wb.Write(ms, leaveOpen: true);
+            ms.Position = 0;
+
+            var parsed = ItAssetExcelParser.ParseDanhMucTaiSan(ms);
+            Assert.Single(parsed);
+            Assert.Equal("ast-pc-1401160027", parsed[0].Id);
+            Assert.Equal("PHYSICAL", parsed[0].Category);
+            Assert.Equal("Ban Giám Đốc", parsed[0].Location);
+            Assert.Contains("Cần nâng cấp", parsed[0].WarrantyStatus);
+            Assert.Contains("Cấu hình thấp", parsed[0].ControlNote);
+
+            var exportedBytes = ItAssetExcelParser.ExportDanhMucTaiSan(parsed);
+            Assert.True(exportedBytes.Length > 0);
+            using var expMs = new MemoryStream(exportedBytes);
+            using var expWb = new XSSFWorkbook(expMs);
+            Assert.NotNull(expWb.GetSheet("Mau 03_TSVL"));
+            Assert.NotNull(expWb.GetSheet("TongHop_TSCNTT"));
+        }
+
+        [Fact]
+        public void ParsePhapLyAppWorkbook_HandlesNoTtColumnAndExcelSerialDate_AndBuiltInSchemas()
+        {
+            using var wb = new XSSFWorkbook();
+            var s1 = wb.CreateSheet("1.VBPhapLy");
+            var hdr = s1.CreateRow(0);
+            hdr.CreateCell(0).SetCellValue("Hệ thống thông tin");
+            hdr.CreateCell(1).SetCellValue("Phân loại");
+            var r1 = s1.CreateRow(1);
+            r1.CreateCell(0).SetCellValue("Pháp luật");
+            r1.CreateCell(1).SetCellValue("Luật");
+            r1.CreateCell(2).SetCellValue("45/2019/QH14");
+            r1.CreateCell(3).SetCellValue("Bộ luật lao động năm 2019");
+            r1.CreateCell(5).SetCellValue(43789); // 2019-11-20
+            r1.CreateCell(6).SetCellValue("Nation");
+            r1.CreateCell(7).SetCellValue("Quốc hội");
+
+            using var ms = new MemoryStream();
+            wb.Write(ms, leaveOpen: true);
+            ms.Position = 0;
+
+            var (legalDocs, _) = LegalAndAppImportHelper.ParsePhapLyAppWorkbook(ms);
+            Assert.Single(legalDocs);
+            Assert.Equal("Pháp luật", legalDocs[0].SystemScope);
+            Assert.Equal("2019-11-20", legalDocs[0].IssuedDate);
+            Assert.Equal("NATIONAL", legalDocs[0].HierarchyTier);
+
+            Assert.NotEmpty(UnifiedAssetGraphService.GetBuiltInSchemaFields("WORKSTATION_PC"));
+            Assert.NotEmpty(UnifiedAssetGraphService.GetBuiltInSchemaFields("LEGAL_DOC"));
+            Assert.NotEmpty(UnifiedAssetGraphService.GetBuiltInSchemaFields("DATA_RECORD"));
+        }
+
+        [Fact]
+        public void BuildUnifiedItOperationCascade_DailyCheckAndAutoPmc01WorkAsExpected()
+        {
+            var daily = ItLedgerAutomationHelper.BuildUnifiedItOperationCascade(
+                new ItLedgerAutomationHelper.ItDailyOperationRequest
+                {
+                    OperationType = "DAILY_CHECK",
+                    OperatorName = "Nguyễn Việt C",
+                    Temperature = "21°C",
+                    Humidity = "52%"
+                });
+            Assert.Equal(new[] { "PMC-01", "PMC-02", "AD-06" }, daily.TriggeredLedgers);
+            Assert.Equal(3, daily.Entries.Count);
+
+            var change = ItLedgerAutomationHelper.BuildUnifiedItOperationCascade(
+                new ItLedgerAutomationHelper.ItDailyOperationRequest
+                {
+                    OperationType = "CHANGE_PMC04",
+                    OperatorName = "Nguyễn Việt C",
+                    TargetName = "Máy chủ Dell R660sx",
+                    ActionDetail = "Lắp đặt bổ sung RAM",
+                    EnteredPmc = true
+                });
+            Assert.Equal(new[] { "PMC-04", "PMC-01" }, change.TriggeredLedgers);
+            Assert.Equal(2, change.Entries.Count);
+
+            var (pcIn, pcProf) = ItAssetExcelParser.InferMonitoringProfile("PHYSICAL", "Dell Optiplex 7040", "Ban Giám Đốc", "WS01", "", "ast-pc-123");
+            Assert.False(pcIn);
+            Assert.Equal("NONE", pcProf);
+
+            var (upsIn, upsProf) = ItAssetExcelParser.InferMonitoringProfile("PHYSICAL", "UPS Eaton 10kVA", "Phòng Máy chủ", "", "", "ast-phy-UPS1");
+            Assert.True(upsIn);
+            Assert.Equal("PMC_02", upsProf);
+
+            var (srvIn, srvProf) = ItAssetExcelParser.InferMonitoringProfile("PHYSICAL", "Máy chủ Dell T620", "Phòng Máy chủ", "RODC", "", "ast-phy-BRCD140009");
+            Assert.True(srvIn);
+            Assert.Equal("PMC_02_AND_AD_06", srvProf);
+        }
+
+        [Fact]
+        public void ComputeCadenceStatus_And_AnalyzeHardwarePhotoTelemetry_WorkCorrectly()
+        {
+            var refNow = new DateTimeOffset(2026, 11, 21, 9, 0, 0, TimeSpan.Zero);
+            var mpdCfg = new ItLedgerAutomationHelper.ItScheduleConfig("it-mpd-generator", "MPĐ", "BIWEEKLY");
+            var overdue = ItLedgerAutomationHelper.ComputeCadenceStatus(mpdCfg, refNow.AddDays(-17), refNow);
+            Assert.Equal("OVERDUE", overdue.UrgencyStatus);
+            Assert.Equal(-2, overdue.DaysRemaining);
+
+            var onTrack = ItLedgerAutomationHelper.ComputeCadenceStatus(mpdCfg, refNow.AddDays(-5), refNow);
+            Assert.Equal("ON_TRACK", onTrack.UrgencyStatus);
+            Assert.Equal(10, onTrack.DaysRemaining);
+
+            var redRes = ItLedgerAutomationHelper.AnalyzeHardwarePhotoTelemetry(
+                new ItLedgerAutomationHelper.PhotoAnalyzeRequest { SceneType = "DEVICE_LED", DeviceName = "UPS", RedPct = 1.2, Brightness = 100 });
+            Assert.Equal("Error", redRes.DetectedStatus);
+
+            var okRes = ItLedgerAutomationHelper.AnalyzeHardwarePhotoTelemetry(
+                new ItLedgerAutomationHelper.PhotoAnalyzeRequest { SceneType = "DEVICE_LED", DeviceName = "Switch", GreenPct = 1.5, Brightness = 110 });
+            Assert.Equal("OK", okRes.DetectedStatus);
         }
     }
 }

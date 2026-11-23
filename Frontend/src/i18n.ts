@@ -43,7 +43,7 @@ i18n
     },
 
     // Namespaces
-    ns           : ['admin', 'translation', 'auth', 'ai_settings', 'symposium', 'landing', 'dashboard', 'profile', 'creator', 'admin_questions', 'split_studio', 'white_label', 'paywall', 'admin_payments'],
+    ns           : ['admin', 'translation', 'auth', 'ai_settings', 'symposium', 'landing', 'dashboard', 'profile', 'creator', 'admin_questions', 'split_studio', 'white_label', 'paywall', 'admin_payments', 'omniwork', 'isms'],
     defaultNS    : 'translation',
 
     interpolation: {

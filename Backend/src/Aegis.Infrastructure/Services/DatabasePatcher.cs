@@ -43,8 +43,10 @@ namespace Aegis.Infrastructure.Services
 
             try
             {
-                // 1. Đảm bảo bảng lịch sử bản vá luôn tồn tại
+                // 1. Đảm bảo bảng lịch sử bản vá & bảng ISMS Unified Assets luôn tồn tại
                 await EnsurePatchHistoryTableExistsAsync(cancellationToken);
+                await EnsureUnifiedIsmsAssetTablesAsync(cancellationToken);
+                await EnsureOmniWorkTablesAsync(cancellationToken);
 
                 // 2. Thu thập danh sách các bản vá (ưu tiên thư mục Config ngoài -> fallback Embedded)
                 var patchSources = GetPatchSources();
@@ -119,6 +121,277 @@ namespace Aegis.Infrastructure.Services
                 );
                 ALTER TABLE ""__AegisPatchHistory"" ADD COLUMN IF NOT EXISTS ""Checksum"" text;";
             await _db.Database.ExecuteSqlRawAsync(createTableSql, ct);
+        }
+
+        private async Task EnsureUnifiedIsmsAssetTablesAsync(CancellationToken ct)
+        {
+            const string sql = @"
+                CREATE TABLE IF NOT EXISTS ""IsmsAssets"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""OrgTier"" text NOT NULL DEFAULT 'ORG',
+                    ""AssetCode"" text NOT NULL,
+                    ""AssetType"" text NOT NULL DEFAULT 'INFORMATION',
+                    ""SubType"" text NOT NULL DEFAULT 'DATA_RECORD',
+                    ""ParentSystemId"" uuid NULL,
+                    ""MaterializedPath"" text NOT NULL DEFAULT '/',
+                    ""Name"" text NOT NULL,
+                    ""Classification"" text NOT NULL DEFAULT 'INTERNAL',
+                    ""Status"" text NOT NULL DEFAULT 'ACTIVE',
+                    ""OwnerUnit"" text NOT NULL DEFAULT '',
+                    ""Custodian"" text NOT NULL DEFAULT '',
+                    ""Location"" text NOT NULL DEFAULT '',
+                    ""AcquiredDate"" text NOT NULL DEFAULT '',
+                    ""ControlNote"" text NOT NULL DEFAULT '',
+                    ""AttributesJson"" jsonb NOT NULL DEFAULT '{{}}'::jsonb,
+                    ""LifecycleHistoryJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""AuditSeal"" text NOT NULL DEFAULT '',
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now(),
+                    ""UpdatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+                CREATE INDEX IF NOT EXISTS ""IX_IsmsAssets_Tenant_Type"" ON ""IsmsAssets"" (""TenantId"", ""AssetType"", ""SubType"");
+                CREATE INDEX IF NOT EXISTS ""IX_IsmsAssets_Tenant_Code"" ON ""IsmsAssets"" (""TenantId"", ""AssetCode"");
+                CREATE INDEX IF NOT EXISTS ""IX_IsmsAssets_Attrs_GIN"" ON ""IsmsAssets"" USING gin (""AttributesJson"");
+
+                CREATE TABLE IF NOT EXISTS ""IsmsAssetRelations"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""SourceAssetId"" uuid NOT NULL,
+                    ""TargetAssetId"" uuid NULL,
+                    ""RelationType"" text NOT NULL DEFAULT 'GOVERNED_BY',
+                    ""ExternalTargetId"" text NOT NULL DEFAULT '',
+                    ""ExternalTargetLabel"" text NOT NULL DEFAULT '',
+                    ""Note"" text NOT NULL DEFAULT '',
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+                CREATE INDEX IF NOT EXISTS ""IX_IsmsAssetRelations_Source"" ON ""IsmsAssetRelations"" (""TenantId"", ""SourceAssetId"");
+
+                CREATE TABLE IF NOT EXISTS ""AssetAttributeSchemas"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""SubType"" text NOT NULL,
+                    ""FieldKey"" text NOT NULL,
+                    ""Label"" text NOT NULL,
+                    ""DataType"" text NOT NULL DEFAULT 'text',
+                    ""OptionsJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""ExcelHeader"" text NOT NULL DEFAULT '',
+                    ""ShowInTable"" boolean NOT NULL DEFAULT false,
+                    ""DisplayOrder"" integer NOT NULL DEFAULT 0
+                );
+                CREATE INDEX IF NOT EXISTS ""IX_AssetAttributeSchemas_Tenant_SubType"" ON ""AssetAttributeSchemas"" (""TenantId"", ""SubType"");";
+            await _db.Database.ExecuteSqlRawAsync(sql, ct);
+        }
+
+        private async Task EnsureOmniWorkTablesAsync(CancellationToken ct)
+        {
+            const string sql = @"
+                CREATE TABLE IF NOT EXISTS ""OrgWorkItems"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""ItemCode"" text NOT NULL,
+                    ""Title"" text NOT NULL,
+                    ""Description"" text NOT NULL DEFAULT '',
+                    ""SourceOrigin"" text NOT NULL DEFAULT 'AD_HOC',
+                    ""SourceRefId"" text NOT NULL DEFAULT '',
+                    ""Department"" text NOT NULL DEFAULT 'GENERAL',
+                    ""OrgTier"" text NOT NULL DEFAULT 'ORG',
+                    ""VisibilityScope"" text NOT NULL DEFAULT 'TENANT_SHARED',
+                    ""Priority"" text NOT NULL DEFAULT 'MEDIUM',
+                    ""Status"" text NOT NULL DEFAULT 'OPEN',
+                    ""AssigneeName"" text NOT NULL DEFAULT '',
+                    ""AssigneeEmail"" text NOT NULL DEFAULT '',
+                    ""ReporterName"" text NOT NULL DEFAULT '',
+                    ""SlaTargetHours"" integer NOT NULL DEFAULT 24,
+                    ""DueAt"" timestamp with time zone NOT NULL DEFAULT now(),
+                    ""SlaState"" text NOT NULL DEFAULT 'ON_TRACK',
+                    ""SlaWarned75At"" timestamp with time zone NULL,
+                    ""SlaEscalated100At"" timestamp with time zone NULL,
+                    ""EscalatedTo"" text NOT NULL DEFAULT '',
+                    ""MetadataJson"" jsonb NOT NULL DEFAULT '{{}}'::jsonb,
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now(),
+                    ""UpdatedAt"" timestamp with time zone NOT NULL DEFAULT now(),
+                    ""CompletedAt"" timestamp with time zone NULL
+                );
+                CREATE INDEX IF NOT EXISTS ""IX_OrgWorkItems_Tenant_Scope"" ON ""OrgWorkItems"" (""TenantId"", ""VisibilityScope"", ""Status"");
+                CREATE INDEX IF NOT EXISTS ""IX_OrgWorkItems_Tenant_SLA"" ON ""OrgWorkItems"" (""TenantId"", ""SlaState"", ""DueAt"");
+                CREATE INDEX IF NOT EXISTS ""IX_OrgWorkItems_Meta_GIN"" ON ""OrgWorkItems"" USING gin (""MetadataJson"");
+
+                CREATE TABLE IF NOT EXISTS ""WorkflowTemplates"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""TemplateCode"" text NOT NULL,
+                    ""Name"" text NOT NULL,
+                    ""Department"" text NOT NULL DEFAULT 'IT',
+                    ""OrgTier"" text NOT NULL DEFAULT 'ORG',
+                    ""SourceOrigin"" text NOT NULL DEFAULT 'SCHEDULED',
+                    ""Cadence"" text NOT NULL DEFAULT 'WEEKLY',
+                    ""DefaultSlaHours"" integer NOT NULL DEFAULT 24,
+                    ""DefaultPriority"" text NOT NULL DEFAULT 'MEDIUM',
+                    ""VisibilityScope"" text NOT NULL DEFAULT 'TENANT_SHARED',
+                    ""AutoAssignRole"" text NOT NULL DEFAULT '',
+                    ""EscalationTarget"" text NOT NULL DEFAULT 'Trưởng phòng / Lãnh đạo',
+                    ""ChecklistJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""IsActive"" boolean NOT NULL DEFAULT true,
+                    ""LastGeneratedAt"" timestamp with time zone NULL,
+                    ""NextRunAt"" timestamp with time zone NULL,
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+                CREATE INDEX IF NOT EXISTS ""IX_WorkflowTemplates_Tenant_Cadence"" ON ""WorkflowTemplates"" (""TenantId"", ""Cadence"", ""IsActive"");
+
+                CREATE TABLE IF NOT EXISTS ""WorkItemLogs"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""WorkItemId"" uuid NOT NULL,
+                    ""ActorName"" text NOT NULL DEFAULT 'System',
+                    ""ActionType"" text NOT NULL DEFAULT 'CREATED',
+                    ""Note"" text NOT NULL DEFAULT '',
+                    ""PayloadJson"" jsonb NOT NULL DEFAULT '{{}}'::jsonb,
+                    ""AuditSeal"" text NOT NULL DEFAULT '',
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+                CREATE INDEX IF NOT EXISTS ""IX_WorkItemLogs_Item"" ON ""WorkItemLogs"" (""TenantId"", ""WorkItemId"", ""CreatedAt"");
+
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""SlaPausedAt"" timestamp with time zone NULL;
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""PausedMinutes"" integer NOT NULL DEFAULT 0;
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""ProgressPercent"" integer NOT NULL DEFAULT 0;
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""ChecklistStateJson"" jsonb NOT NULL DEFAULT '[]'::jsonb;
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""ResolutionSummary"" text NOT NULL DEFAULT '';
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""EvidenceJson"" jsonb NOT NULL DEFAULT '[]'::jsonb;
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""CsatScore"" integer NULL;
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""CsatComment"" text NOT NULL DEFAULT '';
+                ALTER TABLE ""WorkItemLogs"" ADD COLUMN IF NOT EXISTS ""PrevSeal"" text NOT NULL DEFAULT 'GENESIS';
+
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""RequesterActorType"" text NOT NULL DEFAULT 'HUMAN_STAFF';
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""RequesterActorId"" text NOT NULL DEFAULT '';
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""ExecutorActorType"" text NOT NULL DEFAULT 'HUMAN_STAFF';
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""ExecutorActorId"" text NOT NULL DEFAULT '';
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""PartnerTenantCode"" text NOT NULL DEFAULT '';
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""SharedCustomerRef"" text NOT NULL DEFAULT '';
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""ReferralCode"" text NOT NULL DEFAULT '';
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""HitlRequired"" boolean NOT NULL DEFAULT false;
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""HitlApprovedBy"" text NOT NULL DEFAULT '';
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""HitlApprovedAt"" timestamp with time zone NULL;
+                ALTER TABLE ""OrgWorkItems"" ADD COLUMN IF NOT EXISTS ""HopCount"" integer NOT NULL DEFAULT 0;
+
+                CREATE TABLE IF NOT EXISTS ""WorkforceActors"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""ActorCode"" text NOT NULL,
+                    ""DisplayName"" text NOT NULL,
+                    ""ActorType"" text NOT NULL DEFAULT 'HUMAN_STAFF',
+                    ""Department"" text NOT NULL DEFAULT 'GENERAL',
+                    ""CapabilitiesJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""HumanSponsorId"" text NOT NULL DEFAULT '',
+                    ""ConfidenceThreshold"" double precision NOT NULL DEFAULT 0.95,
+                    ""MaxConcurrentTasks"" integer NOT NULL DEFAULT 10,
+                    ""ExecutionBudgetJson"" jsonb NOT NULL DEFAULT '{{}}'::jsonb,
+                    ""IsActive"" boolean NOT NULL DEFAULT true,
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+
+                CREATE TABLE IF NOT EXISTS ""PartnerAgreements"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""AgreementCode"" text NOT NULL,
+                    ""PartnerName"" text NOT NULL,
+                    ""PartnerTenantCode"" text NOT NULL,
+                    ""SharedCustomerScope"" text NOT NULL DEFAULT '',
+                    ""CrossOrgSlaHours"" integer NOT NULL DEFAULT 24,
+                    ""BenefitShareJson"" jsonb NOT NULL DEFAULT '{{}}'::jsonb,
+                    ""MaskedFieldsJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""IsActive"" boolean NOT NULL DEFAULT true,
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+
+                CREATE TABLE IF NOT EXISTS ""CausalWorkFlows"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""FlowCode"" text NOT NULL,
+                    ""Title"" text NOT NULL,
+                    ""WorkDomain"" text NOT NULL DEFAULT 'SERVICE_OPS',
+                    ""Status"" text NOT NULL DEFAULT 'RUNNING',
+                    ""TargetOutcomeJson"" jsonb NOT NULL DEFAULT '{{}}'::jsonb,
+                    ""NodesJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""CriticalPathHours"" double precision NOT NULL DEFAULT 0,
+                    ""SequentialSumHours"" double precision NOT NULL DEFAULT 0,
+                    ""OutcomeScore"" double precision NOT NULL DEFAULT 0,
+                    ""OutcomePassed"" boolean NOT NULL DEFAULT false,
+                    ""AuditSeal"" text NOT NULL DEFAULT '',
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now(),
+                    ""CompletedAt"" timestamp with time zone NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS ""IoTSensorEndpoints"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""SensorCode"" text NOT NULL,
+                    ""SensorName"" text NOT NULL,
+                    ""SensorCategory"" text NOT NULL DEFAULT 'TEMPERATURE_HUMIDITY',
+                    ""LocationLabel"" text NOT NULL DEFAULT '',
+                    ""OrgTier"" text NOT NULL DEFAULT 'ORG',
+                    ""TargetWorkDomain"" text NOT NULL DEFAULT 'IT_ISMS',
+                    ""VisibilityScope"" text NOT NULL DEFAULT 'IT_ISMS_ONLY',
+                    ""GeoLat"" double precision NOT NULL DEFAULT 0,
+                    ""GeoLng"" double precision NOT NULL DEFAULT 0,
+                    ""GeofenceRadiusMeters"" double precision NOT NULL DEFAULT 100,
+                    ""ThresholdRulesJson"" jsonb NOT NULL DEFAULT '{{}}'::jsonb,
+                    ""LastReadingJson"" jsonb NOT NULL DEFAULT '{{}}'::jsonb,
+                    ""IsActive"" boolean NOT NULL DEFAULT true,
+                    ""LastSeenAt"" timestamp with time zone NULL,
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+
+                CREATE TABLE IF NOT EXISTS ""OmniResources"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""ResourceCode"" text NOT NULL,
+                    ""Name"" text NOT NULL,
+                    ""ResourceType"" text NOT NULL DEFAULT 'SKU_STOCK',
+                    ""Unit"" text NOT NULL DEFAULT 'Cái',
+                    ""QuantityOnHand"" double precision NOT NULL DEFAULT 0,
+                    ""MinSafetyStock"" double precision NOT NULL DEFAULT 5,
+                    ""Status"" text NOT NULL DEFAULT 'AVAILABLE',
+                    ""LocationLabel"" text NOT NULL DEFAULT '',
+                    ""AttributesJson"" jsonb NOT NULL DEFAULT '{{}}'::jsonb,
+                    ""UpdatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+
+                CREATE TABLE IF NOT EXISTS ""GovernanceApprovals"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""CaseCode"" text NOT NULL,
+                    ""Title"" text NOT NULL,
+                    ""LinkedWorkItemId"" uuid NULL,
+                    ""ApprovalMode"" text NOT NULL DEFAULT 'MAKER_CHECKER_PUBLISHER',
+                    ""CurrentStage"" text NOT NULL DEFAULT 'MAKER_DRAFT',
+                    ""MakerUserId"" text NOT NULL DEFAULT '',
+                    ""CheckerUserId"" text NOT NULL DEFAULT '',
+                    ""PublisherUserId"" text NOT NULL DEFAULT '',
+                    ""TotalEligibleWeight"" double precision NOT NULL DEFAULT 100,
+                    ""ThresholdPercent"" double precision NOT NULL DEFAULT 50,
+                    ""RequireStrictGreaterThan"" boolean NOT NULL DEFAULT true,
+                    ""VotesJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""AuditSeal"" text NOT NULL DEFAULT '',
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now(),
+                    ""UpdatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+
+                CREATE TABLE IF NOT EXISTS ""HierarchicalPermissions"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""PolicyCode"" text NOT NULL,
+                    ""DisplayName"" text NOT NULL,
+                    ""TargetScope"" text NOT NULL DEFAULT 'DOMAIN',
+                    ""TargetCode"" text NOT NULL,
+                    ""ParentPolicyCode"" text NOT NULL DEFAULT 'TENANT_ROOT',
+                    ""OrgTierScope"" text NOT NULL DEFAULT 'ALL',
+                    ""RoleCrudapieMapJson"" jsonb NOT NULL DEFAULT '{{}}'::jsonb,
+                    ""InheritFromParent"" boolean NOT NULL DEFAULT true,
+                    ""IsApprovedLocked"" boolean NOT NULL DEFAULT false,
+                    ""IsActive"" boolean NOT NULL DEFAULT true,
+                    ""UpdatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );";
+            await _db.Database.ExecuteSqlRawAsync(sql, ct);
         }
 
         private async Task<Dictionary<string, string>> GetAppliedPatchesAsync(CancellationToken ct)

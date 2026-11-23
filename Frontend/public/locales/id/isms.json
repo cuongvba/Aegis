@@ -1,0 +1,29 @@
+{
+  "header": {
+    "title": "Aegis ISMS — Tata Kelola Keamanan Informasi & Operasi TI",
+    "subtitle": "ISO/IEC 27001:2022 · Graf Aset Terpadu · Inspeksi PMC-02 + AD-06",
+    "home": "Beranda",
+    "omniwork": "OmniWork OS",
+    "exportAudit": "Ekspor Paket Audit"
+  },
+  "tabs": {
+    "IT_OPS": "1. Operasi TI & Buku Aman",
+    "ASSETS": "2. Aset TI & Graf Hukum Terpadu",
+    "RISKS": "3. Manajemen Risiko & RTP (ISO 27001)",
+    "INCIDENTS": "4. Insiden Keamanan & CAPA",
+    "SOA": "5. Pernyataan Penerapan (SoA 93)"
+  },
+  "kpi": {
+    "compliance": "Kepatuhan ISO 27001:2022",
+    "highRisks": "Risiko Tinggi / Kritis",
+    "openCapa": "Insiden & CAPA Terbuka",
+    "auditSeal": "Rekam Audit SHA-256"
+  },
+  "itOps": {
+    "panelTitle": "Inspeksi Ruang Server 2-Tingkat (PMC-02 + AD-06)",
+    "recordBtn": "Catat Pengecekan",
+    "mobileScan": "Pindai Mobile PMC",
+    "gpsBtn": "Catat GPS & Peta",
+    "offlineSaved": "Offline: Disimpan lokal untuk sinkronisasi otomatis."
+  }
+}

@@ -30,6 +30,23 @@ namespace Aegis.Infrastructure.Data
         public DbSet<TenantDomainConfig> TenantDomainConfigs { get; set; } = null!;
         public DbSet<TenantCoordinatePreset> TenantCoordinatePresets { get; set; } = null!;
 
+        // ── Unified ISMS Assets & Knowledge Graph ──────────────────────────────
+        public DbSet<IsmsUnifiedAsset> IsmsAssets { get; set; } = null!;
+        public DbSet<IsmsAssetRelation> IsmsAssetRelations { get; set; } = null!;
+        public DbSet<AssetAttributeSchema> AssetAttributeSchemas { get; set; } = null!;
+
+        // ── OmniWork OS (Unified Enterprise Work, SLA & CSKH) ──────────────────
+        public DbSet<OrgWorkItem> OrgWorkItems { get; set; } = null!;
+        public DbSet<WorkflowTemplate> WorkflowTemplates { get; set; } = null!;
+        public DbSet<WorkItemLog> WorkItemLogs { get; set; } = null!;
+        public DbSet<WorkforceActor> WorkforceActors { get; set; } = null!;
+        public DbSet<PartnerAgreement> PartnerAgreements { get; set; } = null!;
+        public DbSet<CausalWorkFlow> CausalWorkFlows { get; set; } = null!;
+        public DbSet<IoTSensorEndpoint> IoTSensorEndpoints { get; set; } = null!;
+        public DbSet<OmniResourceItem> OmniResources { get; set; } = null!;
+        public DbSet<GovernanceApprovalCase> GovernanceApprovals { get; set; } = null!;
+        public DbSet<HierarchicalPermissionPolicy> HierarchicalPermissions { get; set; } = null!;
+
         // ── RBAC & Team Management ───────────────────────────────────────────
         public DbSet<UserRole> UserRoles { get; set; } = null!;
         public DbSet<UserAccount> UserAccounts { get; set; } = null!;
@@ -184,6 +201,103 @@ namespace Aegis.Infrastructure.Data
                     IsTenantFilterBypassed ||
                     p.TenantId == Guid.Empty ||
                     p.TenantId == CurrentTenantId);
+
+            modelBuilder.Entity<IsmsUnifiedAsset>(entity =>
+            {
+                entity.ToTable("IsmsAssets");
+                entity.Property(e => e.AttributesJson).HasColumnType("jsonb");
+                entity.Property(e => e.LifecycleHistoryJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(a => IsTenantFilterBypassed || a.TenantId == Guid.Empty || a.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<IsmsAssetRelation>(entity =>
+            {
+                entity.ToTable("IsmsAssetRelations");
+                entity.HasQueryFilter(r => IsTenantFilterBypassed || r.TenantId == Guid.Empty || r.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<AssetAttributeSchema>(entity =>
+            {
+                entity.ToTable("AssetAttributeSchemas");
+                entity.Property(e => e.OptionsJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(s => IsTenantFilterBypassed || s.TenantId == Guid.Empty || s.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<OrgWorkItem>(entity =>
+            {
+                entity.ToTable("OrgWorkItems");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.ChecklistStateJson).HasColumnType("jsonb");
+                entity.Property(e => e.EvidenceJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(w => IsTenantFilterBypassed || w.TenantId == Guid.Empty || w.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<WorkflowTemplate>(entity =>
+            {
+                entity.ToTable("WorkflowTemplates");
+                entity.Property(e => e.ChecklistJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(t => IsTenantFilterBypassed || t.TenantId == Guid.Empty || t.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<WorkItemLog>(entity =>
+            {
+                entity.ToTable("WorkItemLogs");
+                entity.Property(e => e.PayloadJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(l => IsTenantFilterBypassed || l.TenantId == Guid.Empty || l.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<WorkforceActor>(entity =>
+            {
+                entity.ToTable("WorkforceActors");
+                entity.Property(e => e.CapabilitiesJson).HasColumnType("jsonb");
+                entity.Property(e => e.ExecutionBudgetJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(a => IsTenantFilterBypassed || a.TenantId == Guid.Empty || a.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<PartnerAgreement>(entity =>
+            {
+                entity.ToTable("PartnerAgreements");
+                entity.Property(e => e.BenefitShareJson).HasColumnType("jsonb");
+                entity.Property(e => e.MaskedFieldsJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(p => IsTenantFilterBypassed || p.TenantId == Guid.Empty || p.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<CausalWorkFlow>(entity =>
+            {
+                entity.ToTable("CausalWorkFlows");
+                entity.Property(e => e.TargetOutcomeJson).HasColumnType("jsonb");
+                entity.Property(e => e.NodesJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(f => IsTenantFilterBypassed || f.TenantId == Guid.Empty || f.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<IoTSensorEndpoint>(entity =>
+            {
+                entity.ToTable("IoTSensorEndpoints");
+                entity.Property(e => e.ThresholdRulesJson).HasColumnType("jsonb");
+                entity.Property(e => e.LastReadingJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(s => IsTenantFilterBypassed || s.TenantId == Guid.Empty || s.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<OmniResourceItem>(entity =>
+            {
+                entity.ToTable("OmniResources");
+                entity.Property(e => e.AttributesJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(r => IsTenantFilterBypassed || r.TenantId == Guid.Empty || r.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<GovernanceApprovalCase>(entity =>
+            {
+                entity.ToTable("GovernanceApprovals");
+                entity.Property(e => e.VotesJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(g => IsTenantFilterBypassed || g.TenantId == Guid.Empty || g.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<HierarchicalPermissionPolicy>(entity =>
+            {
+                entity.ToTable("HierarchicalPermissions");
+                entity.Property(e => e.RoleCrudapieMapJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(p => IsTenantFilterBypassed || p.TenantId == Guid.Empty || p.TenantId == CurrentTenantId);
+            });
 
             modelBuilder.Entity<QuestionBase>()
                 .HasQueryFilter(q =>

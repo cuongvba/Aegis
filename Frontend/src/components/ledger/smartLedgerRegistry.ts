@@ -6,6 +6,10 @@ export type LedgerKind =
   | 'GROUP_SURVEY'
   | 'STUDY_HABIT'
   | 'PMC_SERVER_ROOM'
+  | 'PMC_DEVICE_CHECK'
+  | 'PMC_BACKUP_03'
+  | 'PMC_CHANGE_04'
+  | 'AD_OPERATIONS_06'
   | 'MPD_GENERATOR'
   | 'IT_DEVICE_GATE'
   | 'IT_MAINTENANCE'
@@ -46,6 +50,32 @@ export interface SmartLedgerDoc {
   rows: LedgerRowItem[];
   accessPolicy?: ResourceAccessPolicy;
   updatedAt: string;
+}
+
+export const IT_LEDGER_KINDS = new Set<LedgerKind>([
+  'PMC_SERVER_ROOM',
+  'PMC_DEVICE_CHECK',
+  'PMC_BACKUP_03',
+  'PMC_CHANGE_04',
+  'AD_OPERATIONS_06',
+  'MPD_GENERATOR',
+  'IT_DEVICE_GATE',
+  'IT_MAINTENANCE',
+  'IT_HANDOVER_INSTALL',
+  'DOC_VAULT_LOG',
+]);
+
+export function isItOrIsoLedger(doc: Pick<SmartLedgerDoc, 'id' | 'kind' | 'title'>): boolean {
+  if (IT_LEDGER_KINDS.has(doc.kind)) return true;
+  const id = (doc.id || '').toLowerCase();
+  const title = (doc.title || '').toLowerCase();
+  return (
+    id.startsWith('it-') ||
+    id.startsWith('isms-') ||
+    title.includes('[iso 27001') ||
+    title.startsWith('it:') ||
+    title.startsWith('it/kho:')
+  );
 }
 
 const STORAGE_KEY = 'aegis-smart-ledgers-v1';
@@ -148,9 +178,55 @@ export const LEDGER_TEMPLATES: Record<LedgerKind, { label: string; emoji: string
       { key: 'temp', label: 'Nhiệt độ / Độ ẩm', type: 'text' },
       { key: 'status', label: 'Trạng thái hệ thống', type: 'status', options: ['Bình thường', 'Cảnh báo nhẹ', 'Đang xử lý', 'Hoàn thành'] },
     ],
-    sampleRows: [
-      { dueDate: '2026-11-19 08:30', assignee: 'Cán bộ IT trực', task: 'Kiểm tra Server, UPS, Điều hòa định kỳ sáng', temp: '21°C / 50%', status: 'Bình thường' },
+    sampleRows: [],
+  },
+  PMC_DEVICE_CHECK: {
+    label: 'IT: Tình Trạng Thiết Bị PMC (PMC-02)',
+    emoji: '🔌',
+    columns: [
+      { key: 'dueDate', label: 'Ngày/Giờ', type: 'text' },
+      { key: 'assignee', label: 'Cán bộ kiểm tra', type: 'text' },
+      { key: 'task', label: 'Nhóm thiết bị PMC', type: 'text' },
+      { key: 'detail', label: 'Chi tiết kiểm tra', type: 'text' },
+      { key: 'status', label: 'Tình trạng', type: 'status', options: ['Bình thường', 'Cảnh báo nhẹ', 'Lỗi phần cứng'] },
     ],
+    sampleRows: [],
+  },
+  PMC_BACKUP_03: {
+    label: 'IT: Sao Lưu Dữ Liệu Định Kỳ (PMC-03)',
+    emoji: '💾',
+    columns: [
+      { key: 'dueDate', label: 'Ngày/Giờ', type: 'text' },
+      { key: 'assignee', label: 'Người thực hiện', type: 'text' },
+      { key: 'task', label: 'Hệ thống / CSDL sao lưu', type: 'text' },
+      { key: 'backupType', label: 'Loại sao lưu', type: 'text' },
+      { key: 'status', label: 'Kết quả', type: 'status', options: ['Thành công', 'Cảnh báo', 'Lỗi'] },
+    ],
+    sampleRows: [],
+  },
+  PMC_CHANGE_04: {
+    label: 'IT: Cài Đặt / Lắp Đặt / Sửa Chữa / Thay Thế (PMC-04)',
+    emoji: '🔩',
+    columns: [
+      { key: 'dueDate', label: 'Ngày/Giờ', type: 'text' },
+      { key: 'assignee', label: 'Người thực hiện', type: 'text' },
+      { key: 'task', label: 'Thiết bị / Hệ thống', type: 'text' },
+      { key: 'detail', label: 'Nội dung phát sinh', type: 'text' },
+      { key: 'status', label: 'Trạng thái', type: 'status', options: ['Hoàn thành', 'Đang xử lý'] },
+    ],
+    sampleRows: [],
+  },
+  AD_OPERATIONS_06: {
+    label: 'IT: Vận Hành & Quản Trị AD / Máy Chủ (AD-06)',
+    emoji: '🛡️',
+    columns: [
+      { key: 'dueDate', label: 'Ngày/Giờ', type: 'text' },
+      { key: 'assignee', label: 'Quản trị viên', type: 'text' },
+      { key: 'task', label: 'Nội dung vận hành / quản trị AD', type: 'text' },
+      { key: 'target', label: 'Đối tượng (Server / User AD)', type: 'text' },
+      { key: 'status', label: 'Trạng thái', type: 'status', options: ['Bình thường', 'Hoàn thành', 'Cảnh báo'] },
+    ],
+    sampleRows: [],
   },
   MPD_GENERATOR: {
     label: 'IT: Nhật Ký Máy Phát Điện (MPĐ)',

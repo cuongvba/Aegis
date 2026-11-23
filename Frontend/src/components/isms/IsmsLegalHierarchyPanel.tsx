@@ -75,7 +75,8 @@ export const IsmsLegalHierarchyPanel: React.FC<Props> = ({
                 const f = e.target.files?.[0];
                 if (!f) return;
                 const res = await ismsApi.importPhapLyAppExcel(f);
-                onNotice(`Đã nạp ${res.legalDocsCount} VB (Quốc gia: ${res.nationalCount}, Ngành: ${res.sectorCount}, ORG: ${res.orgCount}) & ${res.appsCount} Ứng dụng.`);
+                e.target.value = '';
+                onNotice(`Đã xóa ${res.deletedLegalDocsCount ?? 0} VB cũ, nạp mới ${res.legalDocsCount} VB (Quốc gia: ${res.nationalCount}, Ngành: ${res.sectorCount}, ORG: ${res.orgCount}), thêm ${res.systemsAddedCount ?? 0} hệ thống CNTT vào Tài sản & ${res.appsCount} Ứng dụng.`);
                 await onReload();
               }} />
             </label>

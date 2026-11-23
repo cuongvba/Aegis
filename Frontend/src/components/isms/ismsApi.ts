@@ -21,6 +21,8 @@ export interface IsmsAssetItem {
   systemName?: string;
   owner: string;
   controlNote: string;
+  inServerRoom?: boolean;
+  monitoringProfile?: 'NONE' | 'PMC_02' | 'PMC_02_AND_AD_06';
   lifecycleHistory?: string[];
 }
 
@@ -116,6 +118,17 @@ export const ismsApi = {
     });
     return res.data;
   },
+  async exportAssetsExcel() {
+    const res = await api.get('/api/isms/assets/export-excel', { responseType: 'blob' });
+    const url = URL.createObjectURL(res.data);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `DanhMucTaiSanCNTT_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
   async importLegalDocsDocx(file: File) {
     const form = new FormData();
     form.append('file', file);
@@ -180,6 +193,57 @@ export const ismsApi = {
     const res = await api.post('/api/isms/publish-policy');
     return res.data;
   },
+  async triggerUnifiedItOperation(payload: {
+    operationType: 'DAILY_CHECK' | 'BACKUP_PMC03' | 'CHANGE_PMC04' | 'MAINT_BTTB01' | 'AD_ADMIN_AD06';
+    operatorName: string;
+    targetName: string;
+    assetId?: string;
+    actionDetail?: string;
+    temperature?: string;
+    humidity?: string;
+    equipmentHealth?: string;
+    adHealth?: string;
+    backupType?: string;
+    mode?: string;
+    enteredPmc?: boolean;
+    issueNote?: string;
+    evidenceImageBase64?: string;
+    serverChecks?: { assetCode: string; assetName: string; status: string; issueTags?: string[]; note?: string }[];
+    pmc02Checks?: { assetCode: string; deviceName: string; status: string; checkContent: string; evidenceSummary: string; evidenceDataUrl?: string }[];
+    ad06Checks?: { assetCode: string; serverName: string; checkContent: string; status: string; evidenceSummary: string; evidenceDataUrl?: string; executor: string; executedAt: string; recommendation: string }[];
+    totpCode?: string;
+  }) {
+    const res = await api.post('/api/isms/it-events/operation', payload);
+    return res.data;
+  },
+  async getAd06Checklists(): Promise<Record<string, string[]>> {
+    const res = await api.get('/api/isms/ad06-checklists');
+    return res.data;
+  },
+  async saveAd06Checklist(assetCode: string, items: string[]) {
+    const res = await api.post('/api/isms/ad06-checklists', { assetCode, items });
+    return res.data;
+  },
+  async getItSchedules() {
+    const res = await api.get('/api/isms/it-schedules');
+    return res.data;
+  },
+  async saveItSchedule(ledgerId: string, cadence: string) {
+    const res = await api.post('/api/isms/it-schedules', { ledgerId, cadence });
+    return res.data;
+  },
+  async analyzeHardwarePhoto(payload: {
+    sceneType: 'DOOR' | 'CAMERA' | 'THERMOMETER' | 'DEVICE_LED';
+    deviceName?: string;
+    redPct: number;
+    amberPct: number;
+    greenPct: number;
+    brightness: number;
+    imageBase64?: string;
+  }) {
+    const res = await api.post('/api/isms/it-events/analyze-photo', payload);
+    return res.data;
+  },
   async triggerServerRoomVisit(payload: {
     visitorName: string;
     purpose: string;
@@ -207,6 +271,35 @@ export const ismsApi = {
     },
   ) {
     const res = await api.post(`/api/isms/assets/${assetId}/lifecycle-event`, payload);
+    return res.data;
+  },
+  async syncUnifiedGraph() {
+    const res = await api.post<{ syncedAssets: number; builtRelations: number }>('/api/isms/unified-assets/sync');
+    return res.data;
+  },
+  async getUnifiedAssetGraph(idOrCode: string) {
+    const res = await api.get(`/api/isms/unified-assets/${encodeURIComponent(idOrCode)}/graph`);
+    return res.data;
+  },
+  async saveUnifiedAsset(payload: Record<string, unknown>) {
+    const res = await api.post('/api/isms/unified-assets', payload);
+    return res.data;
+  },
+  async getAssetSchemas(subType: string) {
+    const res = await api.get('/api/isms/unified-assets/schemas', { params: { subType } });
+    return res.data;
+  },
+  async saveAssetSchema(payload: {
+    subType: string;
+    fieldKey: string;
+    label: string;
+    dataType: string;
+    options?: string[];
+    excelHeader?: string;
+    showInTable?: boolean;
+    displayOrder?: number;
+  }) {
+    const res = await api.post('/api/isms/unified-assets/schemas', payload);
     return res.data;
   },
 };

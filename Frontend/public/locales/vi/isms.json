@@ -1,0 +1,29 @@
+{
+  "header": {
+    "title": "Aegis ISMS — Quản Trị An Toàn Thông Tin & Vận Hành IT",
+    "subtitle": "ISO/IEC 27001:2022 · Đồ thị Tài sản Hợp nhất · Kiểm tra 2 tầng PMC-02 + AD-06",
+    "home": "Trang chủ",
+    "omniwork": "OmniWork OS",
+    "exportAudit": "Xuất Bộ Hồ Sơ Audit"
+  },
+  "tabs": {
+    "IT_OPS": "1. Vận hành IT & Sổ Nhật ký IT Bảo mật",
+    "ASSETS": "2. Tài sản CNTT & Đồ thị Pháp lý Hợp nhất",
+    "RISKS": "3. Quản lý Rủi ro & RTP (ISO 27001)",
+    "INCIDENTS": "4. Sự cố Bảo mật & CAPA",
+    "SOA": "5. Bảng Tuyên bố Áp dụng (SoA 93 Controls)"
+  },
+  "kpi": {
+    "compliance": "Tuân thủ ISO 27001:2022",
+    "highRisks": "Rủi ro Cao / Nghiêm trọng",
+    "openCapa": "Sự cố & CAPA đang mở",
+    "auditSeal": "Hồ sơ Kiểm toán SHA-256"
+  },
+  "itOps": {
+    "panelTitle": "Kiểm tra Phòng máy 2 Tầng Hợp nhất (PMC-02 + AD-06)",
+    "recordBtn": "Ghi Kiểm tra Đầu ngày",
+    "mobileScan": "Chụp ảnh PMC",
+    "gpsBtn": "Ghi Tọa độ GPS & Bản đồ",
+    "offlineSaved": "Mất mạng: Đã lưu hàng đợi Offline cục bộ, sẽ tự đồng bộ khi có sóng."
+  }
+}

@@ -44,6 +44,8 @@ const OfficeWorkspacePage = lazyRetry(() => import('@/pages/office/OfficeWorkspa
 const SmartLedgerPage = lazyRetry(() => import('@/pages/ledger/SmartLedgerPage').then(m => ({ default: m.SmartLedgerPage })));
 const OfficialDispatchPage = lazyRetry(() => import('@/pages/dispatch/OfficialDispatchPage').then(m => ({ default: m.OfficialDispatchPage })));
 const IsmsGovernancePage = lazyRetry(() => import('@/pages/isms/IsmsGovernancePage').then(m => ({ default: m.IsmsGovernancePage })));
+const OmniWorkDashboardPage = lazyRetry(() => import('@/pages/omniwork/OmniWorkDashboardPage').then(m => ({ default: m.OmniWorkDashboardPage })));
+const CskhPortalPage = lazyRetry(() => import('@/pages/omniwork/CskhPortalPage').then(m => ({ default: m.CskhPortalPage })));
 const LacHongMissionHubPage = lazyRetry(() => import('@/pages/hub/LacHongMissionHubPage').then(m => ({ default: m.LacHongMissionHubPage })));
 const AppVaultPage = lazyRetry(() => import('@/pages/vault/AppVaultPage').then(m => ({ default: m.AppVaultPage })));
 const AttemptRoom = lazyRetry(() => import('@/pages/quiz/AttemptRoom').then(m => ({ default: m.AttemptRoom })));
@@ -170,6 +172,8 @@ export default function App() {
               <Route path="/work-ledger" element={<SmartLedgerPage />} />
               <Route path="/dispatches" element={<OfficialDispatchPage />} />
               <Route path="/isms" element={<IsmsGovernancePage />} />
+              <Route path="/omniwork" element={<OmniWorkDashboardPage />} />
+              <Route path="/cskh" element={<CskhPortalPage />} />
               <Route path="/mission-hub" element={<LacHongMissionHubPage />} />
               <Route path="/app-vault" element={<AppVaultPage />} />
               <Route path="/creator/studio" element={<ProtectedRoute><CreatorZenStudioPage /></ProtectedRoute>} />

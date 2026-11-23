@@ -13,7 +13,9 @@ namespace Aegis.Domain.Security
         Delete = 1 << 3,   // D
         Approve = 1 << 4,  // A
         Publish = 1 << 5,  // P
-        All = Create | Read | Update | Delete | Approve | Publish
+        Import = 1 << 6,   // I
+        Export = 1 << 7,   // E
+        All = Create | Read | Update | Delete | Approve | Publish | Import | Export
     }
 
     public enum ResourceVisibility

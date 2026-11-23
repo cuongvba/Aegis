@@ -41,6 +41,7 @@ d:/Cuong/DuAn/mybank/AegisGlobal/docs/
 │   ├── AEGIS_UNIVERSAL_EPISTEMIC_SYMPOSIUM_MASTER_PLAN.md <-- [SUPREME 2026] Kế Hoạch Bậc Thầy Đại Hội Thảo Bách Khoa Vạn Vật Tri Thức & 9 Viện Hàn Lâm
 │   ├── AEGIS_SYMPOSIUM_PROMPT_COMPOSER_SPECIFICATION.md   <-- [SUPERLATIVE 2026] Đặc Tả Kiến Trúc Bộ Ghép System Prompt Phân Tầng 6 Lớp & Tự Khởi Tạo
 │   ├── AEGIS_GLOBAL_SUPREME_AUDIT_REPORT_2026.md <-- [GLOBAL SUPREME 2026] Báo Cáo Kiểm Toán & Đánh Giá Toàn Diện Hệ Thống Chuẩn Cao Nhất Thế Giới (ISO 25010, OWASP, IRT, CLEAR)
+│   ├── AEGIS_ISMS_AND_OMNIWORK_SYSTEM_DOSSIER.md <-- [FLAGSHIP ALDS v1.0 2026] Hồ Sơ Kiến Trúc & Vận Hành Hệ Thống: OmniWork OS (v1.0–v4.1 + Tier-1 Production) & ISMS / IT Ops (ISO 27001, CRUDAPIE, SoD, Causal DAG, IoT/Geo)
 │   ├── BACKEND_WORLD_CLASS_SUPREME_AUDIT_REPORT.md   <-- [SUPREME 2026] Báo Cáo Kiểm Toán Toàn Diện Backend Đạt Cảnh Giới Tốt Nhất
 │   ├── SYSTEM_ARCHITECTURE.md                        <-- Kiến trúc phân tầng, luồng dữ liệu, Clean Architecture, CQRS
 │   ├── UCTE_GLOBAL_SYSTEM_ARCHITECTURE.md            <-- [ALDS-UCTE-V4.0] Kiến trúc Hệ 5 Trục Tọa Độ Toàn Cầu Data-Driven & OCP MultiLang

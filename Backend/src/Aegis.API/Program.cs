@@ -99,6 +99,8 @@ builder.Services.AddScoped<IKidsCurriculumService, Aegis.Infrastructure.Services
 builder.Services.AddSingleton<IKidsVoiceService, Aegis.Infrastructure.Services.KidsVoiceService>();
 builder.Services.AddScoped<IOfficeDocumentWorkspaceService, Aegis.Infrastructure.Services.OfficeDocumentWorkspaceService>();
 builder.Services.AddScoped<ISmartLedgerService, Aegis.Infrastructure.Services.SmartLedgerService>();
+builder.Services.AddScoped<Aegis.Infrastructure.Services.UnifiedAssetGraphService>();
+builder.Services.AddScoped<Aegis.Infrastructure.Services.OmniWorkService>();
 builder.Services.AddSingleton<ICrudapAccessControlService, Aegis.Infrastructure.Security.CrudapAccessControlService>();
 builder.Services.AddScoped<IArchiveSecurityService, Aegis.Infrastructure.Services.ArchiveSecurityService>();
 builder.Services.AddScoped<IDocxParserService, DocxParserService>();
@@ -265,6 +267,7 @@ builder.Services.AddHttpClient("LtiAgsClient");
 builder.Services.AddHostedService<ExamTimerService>();
 builder.Services.AddSingleton<Aegis.Application.Interfaces.IAegisBackgroundTaskQueue, Aegis.Infrastructure.Services.AegisBackgroundTaskQueue>();
 builder.Services.AddHostedService<Aegis.Infrastructure.Services.AegisBackgroundTaskWorker>();
+builder.Services.AddHostedService<Aegis.Infrastructure.Services.OmniWorkSlaHostedService>();
 builder.Services.AddScoped<Aegis.Application.Interfaces.IVosMusicService, Aegis.Infrastructure.Services.VosMusicService>();
 builder.Services.AddScoped<Aegis.Application.Interfaces.IImageOcrService, Aegis.Infrastructure.Services.ImageOcrService>();
 

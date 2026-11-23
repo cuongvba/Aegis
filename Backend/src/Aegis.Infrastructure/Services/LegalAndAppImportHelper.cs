@@ -165,6 +165,10 @@ namespace Aegis.Infrastructure.Services
             var legalSheet = wb.GetSheet("1.VBPhapLy") ?? wb.GetSheetAt(0);
             if (legalSheet != null)
             {
+                var hdrRow = legalSheet.GetRow(0);
+                bool noTtCol = hdrRow != null && CellStr(hdrRow, 0).StartsWith("Hệ thống", StringComparison.OrdinalIgnoreCase);
+                int off = noTtCol ? -1 : 0;
+
                 string currentSystem = "Hoạt động chung";
                 int seq = 0;
                 for (int r = 1; r <= legalSheet.LastRowNum; r++)
@@ -172,19 +176,19 @@ namespace Aegis.Infrastructure.Services
                     var row = legalSheet.GetRow(r);
                     if (row == null) continue;
 
-                    string sys = CellStr(row, 1);
+                    string sys = CellStr(row, 1 + off);
                     if (!string.IsNullOrWhiteSpace(sys)) currentSystem = sys;
 
-                    string docType = CellStr(row, 2);
-                    string docNum = CellStr(row, 3);
-                    string summary = CellStr(row, 4);
+                    string docType = CellStr(row, 2 + off);
+                    string docNum = CellStr(row, 3 + off);
+                    string summary = CellStr(row, 4 + off);
                     if (string.IsNullOrWhiteSpace(docNum) && string.IsNullOrWhiteSpace(summary)) continue;
 
                     seq++;
-                    string rawCap = CellStr(row, 7);
-                    string issuer = CellStr(row, 8);
-                    string issuedDate = CellStr(row, 6);
-                    string note = $"{CellStr(row, 5)} {CellStr(row, 9)}".Trim();
+                    string rawCap = CellStr(row, 7 + off);
+                    string issuer = CellStr(row, 8 + off);
+                    string issuedDate = CellDateStr(row, 6 + off);
+                    string note = $"{CellStr(row, 5 + off)} {CellStr(row, 9 + off)}".Trim();
                     string tier = NormalizeHierarchyTier(rawCap, docType, docNum, issuer, summary);
 
                     legalDocs.Add(new ParsedLegalDocItem
@@ -194,7 +198,7 @@ namespace Aegis.Infrastructure.Services
                         DocNumber = string.IsNullOrWhiteSpace(docNum) ? $"VB-{seq:D3}" : docNum,
                         Title = string.IsNullOrWhiteSpace(summary) ? docNum : summary,
                         SystemScope = currentSystem,
-                        IssuedDate = issuedDate.Length >= 10 && issuedDate.Contains('-') ? issuedDate.Substring(0, 10) : issuedDate,
+                        IssuedDate = issuedDate,
                         Issuer = issuer,
                         Summary = string.IsNullOrWhiteSpace(note) ? summary : $"{summary} ({note})",
                         HierarchyTier = tier
@@ -232,6 +236,65 @@ namespace Aegis.Infrastructure.Services
             }
 
             return (legalDocs, apps);
+        }
+
+        public record ExtractedItSystemItem(string Id, string AssetCode, string Name, int DocCount);
+
+        private static readonly HashSet<string> NonSystemCategories = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Hoạt động chung",
+            "Pháp luật",
+            "Các tài liệu CNTT liên quan khác",
+            "Tài liệu quy định an toàn, bảo mật",
+            "Cấp độ HTTT",
+            "RRHĐ",
+            "Quy trình bật tắt hệ thống",
+            "Phát triển phần mềm",
+            "Quản lý truy cập CSDL"
+        };
+
+        /// <summary>
+        /// Extracts distinct IT system assets from the parsed 1.VBPhapLy legal document list,
+        /// excluding generic governance/legal categories.
+        /// </summary>
+        public static List<ExtractedItSystemItem> ExtractItSystemsFromLegalDocs(IEnumerable<ParsedLegalDocItem> legalDocs)
+        {
+            var grouped = legalDocs
+                .Where(d => !string.IsNullOrWhiteSpace(d.SystemScope) && !NonSystemCategories.Contains(d.SystemScope.Trim()))
+                .GroupBy(d => d.SystemScope.Trim(), StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var result = new List<ExtractedItSystemItem>(grouped.Count);
+            int seq = 1;
+            foreach (var g in grouped)
+            {
+                string name = g.Key;
+                string shortHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                    System.Text.Encoding.UTF8.GetBytes(name.ToUpperInvariant())))[..6];
+                result.Add(new ExtractedItSystemItem(
+                    Id: $"asset-sys-vb-{shortHash.ToLowerInvariant()}",
+                    AssetCode: $"HT-VB-{seq:D2}",
+                    Name: name,
+                    DocCount: g.Count()));
+                seq++;
+            }
+            return result;
+        }
+
+        private static string CellDateStr(IRow row, int idx)
+        {
+            var cell = row.GetCell(idx);
+            if (cell == null) return string.Empty;
+            if (cell.CellType == CellType.Numeric)
+            {
+                double val = cell.NumericCellValue;
+                if (val is > 20000 and < 80000)
+                {
+                    try { return DateTime.FromOADate(val).ToString("yyyy-MM-dd"); } catch { }
+                }
+            }
+            string raw = CellStr(row, idx);
+            return raw.Length >= 10 && raw.Contains('-') ? raw.Substring(0, 10) : raw;
         }
 
         private static string CellStr(IRow row, int idx)

@@ -19,9 +19,11 @@ import { LedgerKanbanBoard } from '@/components/ledger/LedgerKanbanBoard';
 import { CrudapAccessModal } from '@/components/ledger/CrudapAccessModal';
 import { buildGoogleCalendarDeepLink, downloadIcsCalendarFile } from '@/components/ledger/googleCalendarSync';
 import {
+  IT_LEDGER_KINDS,
   LEDGER_TEMPLATES,
   createLedgerFromTemplate,
   getLocalLedgers,
+  isItOrIsoLedger,
   pushLedgerToCloud,
   saveLocalLedger,
   syncLedgersFromCloud,
@@ -31,8 +33,8 @@ import {
 
 export const SmartLedgerPage: React.FC = () => {
   const navigate = useNavigate();
-  const [ledgers, setLedgers] = useState<SmartLedgerDoc[]>(() => getLocalLedgers());
-  const [activeId, setActiveId] = useState<string>(() => getLocalLedgers()[0]?.id || '');
+  const [ledgers, setLedgers] = useState<SmartLedgerDoc[]>(() => getLocalLedgers().filter((l) => !isItOrIsoLedger(l)));
+  const [activeId, setActiveId] = useState<string>(() => getLocalLedgers().find((l) => !isItOrIsoLedger(l))?.id || '');
   const [viewMode, setViewMode] = useState<'TABLE' | 'KANBAN'>('TABLE');
   const [newKind, setNewKind] = useState<LedgerKind>('WORK_KPI');
   const [aiReport, setAiReport] = useState<string | null>(null);
@@ -41,8 +43,9 @@ export const SmartLedgerPage: React.FC = () => {
 
   useEffect(() => {
     syncLedgersFromCloud().then((merged) => {
-      setLedgers(merged);
-      if (merged.length > 0 && !merged.some((l) => l.id === activeId)) setActiveId(merged[0].id);
+      const general = merged.filter((l) => !isItOrIsoLedger(l));
+      setLedgers(general);
+      if (general.length > 0 && !general.some((l) => l.id === activeId)) setActiveId(general[0].id);
     });
   }, []);
 
@@ -50,7 +53,7 @@ export const SmartLedgerPage: React.FC = () => {
 
   const updateActive = (nextDoc: SmartLedgerDoc) => {
     const stamped = { ...nextDoc, updatedAt: new Date().toISOString() };
-    setLedgers(saveLocalLedger(stamped));
+    setLedgers(saveLocalLedger(stamped).filter((l) => !isItOrIsoLedger(l)));
     void pushLedgerToCloud(stamped);
   };
 
@@ -150,7 +153,9 @@ export const SmartLedgerPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <select value={newKind} onChange={(e) => setNewKind(e.target.value as LedgerKind)} className="rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 font-bold text-white">
-              {Object.entries(LEDGER_TEMPLATES).map(([k, v]) => <option key={k} value={k}>{v.emoji} {v.label}</option>)}
+              {Object.entries(LEDGER_TEMPLATES)
+                .filter(([k]) => !IT_LEDGER_KINDS.has(k as LedgerKind))
+                .map(([k, v]) => <option key={k} value={k}>{v.emoji} {v.label}</option>)}
             </select>
             <button onClick={handleCreateNew} className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3 py-2 font-black text-white">
               <Plus className="w-3.5 h-3.5" /> Tạo Sổ Mới
@@ -175,16 +180,19 @@ export const SmartLedgerPage: React.FC = () => {
 
         {/* Ledger Selector + Summary + View Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 border border-slate-800 rounded-2xl p-2.5 text-xs">
-          <div className="flex flex-wrap gap-1.5">
-            {ledgers.map((l) => (
-              <button
-                key={l.id}
-                onClick={() => { setActiveId(l.id); setAiReport(null); }}
-                className={`px-3 py-1.5 rounded-xl font-bold transition ${l.id === active?.id ? 'bg-indigo-600 text-white shadow' : 'bg-slate-950 text-slate-400 hover:text-white'}`}
-              >
-                {LEDGER_TEMPLATES[l.kind]?.emoji || '📄'} {l.title}
-              </button>
-            ))}
+          <div className="flex items-center gap-2">
+            <span className="text-slate-400 font-bold">Chọn Sổ:</span>
+            <select
+              value={active?.id || ''}
+              onChange={(e) => { setActiveId(e.target.value); setAiReport(null); }}
+              className="rounded-xl bg-slate-950 border border-indigo-500/40 px-3 py-1.5 font-black text-white min-w-[260px]"
+            >
+              {ledgers.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {LEDGER_TEMPLATES[l.kind]?.emoji || '📄'} {l.title} ({l.rows.length} dòng)
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex items-center gap-2">

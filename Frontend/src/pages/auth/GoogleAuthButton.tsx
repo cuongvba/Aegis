@@ -23,20 +23,18 @@ export function GoogleAuthButton({ clientId, onSuccess, onError, disabled = fals
   const googleBtnRef = useRef<HTMLDivElement>(null);
   const [isRendered, setIsRendered] = useState(false);
 
-  const isLocal = typeof window !== 'undefined' && 
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const isLocal = typeof window !== 'undefined' &&
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
   useEffect(() => {
-    if (isLocal) {
-      // Trên localhost, không nạp Google GIS script ngoài để tránh lỗi CORS/Origin Mismatch
-      return;
-    }
-
     const currentLang = i18n.language || 'vi';
     const googleLocale = getGoogleLocale(currentLang);
     const scriptId = 'google-jssdk';
 
     setIsRendered(false);
+    setLoadFailed(false);
 
     // Xóa sạch nội dung DOM của container cũ
     if (googleBtnRef.current) {
@@ -62,7 +60,10 @@ export function GoogleAuthButton({ clientId, onSuccess, onError, disabled = fals
               }
             },
             auto_select: false,
+            cancel_on_tap_outside: true,
           });
+          // Ép Google luôn hiển thị màn hình chọn tài khoản, không tự động đăng nhập lại tài khoản cũ
+          (window as any).google.accounts.id.disableAutoSelect?.();
 
           (window as any).google.accounts.id.renderButton(googleBtnRef.current, {
             theme: 'filled_black',
@@ -76,6 +77,7 @@ export function GoogleAuthButton({ clientId, onSuccess, onError, disabled = fals
           setIsRendered(true);
         } catch (err) {
           console.warn('[GoogleAuthButton] Lỗi khởi tạo Google GIS Button:', err);
+          setLoadFailed(true);
         }
       }
     };
@@ -97,6 +99,7 @@ export function GoogleAuthButton({ clientId, onSuccess, onError, disabled = fals
     };
     script.onerror = () => {
       console.warn('[GoogleAuthButton] Không thể kết nối tới Google Identity Services.');
+      setLoadFailed(true);
     };
     document.body.appendChild(script);
 
@@ -107,16 +110,12 @@ export function GoogleAuthButton({ clientId, onSuccess, onError, disabled = fals
         activeScript.remove();
       }
     };
-  }, [i18n.language, clientId, isLocal]);
+  }, [i18n.language, clientId]);
 
   const handleManualClick = () => {
-    if (isLocal) {
-      onSuccess('dev-google-token-localhost');
-      return;
-    }
-
     if ((window as any).google?.accounts?.id) {
       try {
+        (window as any).google.accounts.id.disableAutoSelect?.();
         (window as any).google.accounts.id.prompt((notification: any) => {
           if (notification?.isNotDisplayed?.() || notification?.isSkippedMoment?.()) {
             onError(t('googleFailed', 'Đăng nhập bằng tài khoản Google thất bại.'));
@@ -125,6 +124,8 @@ export function GoogleAuthButton({ clientId, onSuccess, onError, disabled = fals
       } catch {
         onError(t('googleFailed', 'Đăng nhập bằng tài khoản Google thất bại.'));
       }
+    } else if (isLocal && loadFailed) {
+      onSuccess('dev-google-token-localhost');
     } else {
       onError(t('googleConnecting', 'Đang kết nối dịch vụ Google Identity... Vui lòng thử lại sau giây lát.'));
     }
@@ -133,7 +134,7 @@ export function GoogleAuthButton({ clientId, onSuccess, onError, disabled = fals
   return (
     <div className="relative w-full min-h-[40px] flex items-center justify-center rounded-xl overflow-hidden">
       {/* Nút chuẩn thương hiệu Google hiển thị văn bản theo ngôn ngữ hệ thống */}
-      {(!isRendered || isLocal) && (
+      {!isRendered && (
         <button
           type="button"
           onClick={handleManualClick}
@@ -150,15 +151,13 @@ export function GoogleAuthButton({ clientId, onSuccess, onError, disabled = fals
         </button>
       )}
 
-      {/* Nút Google GIS chính hãng tự nạp và hiển thị theo ngôn ngữ hl trên production */}
-      {!isLocal && (
-        <div
-          ref={googleBtnRef}
-          className={`w-full flex justify-center transition-opacity duration-200 ${
-            isRendered ? 'opacity-100' : 'opacity-0 pointer-events-none absolute'
-          }`}
-        />
-      )}
+      {/* Nút Google GIS chính hãng tự nạp và hiển thị theo ngôn ngữ hl */}
+      <div
+        ref={googleBtnRef}
+        className={`w-full flex justify-center transition-opacity duration-200 ${
+          isRendered ? 'opacity-100' : 'opacity-0 pointer-events-none absolute'
+        }`}
+      />
     </div>
   );
 }

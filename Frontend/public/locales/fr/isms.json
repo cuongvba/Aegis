@@ -1,0 +1,29 @@
+{
+  "header": {
+    "title": "Aegis ISMS — Gouvernance Sécurité & Opérations IT",
+    "subtitle": "ISO/IEC 27001:2022 · Graphe d'Actifs · Inspection PMC-02 + AD-06",
+    "home": "Accueil",
+    "omniwork": "OmniWork OS",
+    "exportAudit": "Exporter Audit"
+  },
+  "tabs": {
+    "IT_OPS": "1. Opérations IT & Registres Sécurisés",
+    "ASSETS": "2. Actifs IT & Graphe Juridique Unifié",
+    "RISKS": "3. Gestion des Risques & RTP (ISO 27001)",
+    "INCIDENTS": "4. Incidents de Sécurité & CAPA",
+    "SOA": "5. Déclaration d'Applicabilité (SoA 93)"
+  },
+  "kpi": {
+    "compliance": "Conformité ISO 27001:2022",
+    "highRisks": "Risques Élevés / Critiques",
+    "openCapa": "Incidents & CAPA Ouverts",
+    "auditSeal": "Journaux d'Audit SHA-256"
+  },
+  "itOps": {
+    "panelTitle": "Inspection Unifiée Salle Serveurs (PMC-02 + AD-06)",
+    "recordBtn": "Enregistrer Contrôle",
+    "mobileScan": "Scan Mobile PMC",
+    "gpsBtn": "Capturer GPS & Carte",
+    "offlineSaved": "Hors ligne : En file d'attente locale."
+  }
+}
