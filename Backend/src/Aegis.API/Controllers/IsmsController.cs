@@ -1341,5 +1341,140 @@ namespace Aegis.API.Controllers
             }
             return list;
         }
+
+        // ── 100% DB-Driven Dynamic Ledger Template Registry (Camera, PCCC, ATM/POS...) ──
+
+        [HttpGet("ledger-templates")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ListDynamicLedgerTemplates(CancellationToken ct)
+        {
+            var rows = await _db.DynamicLedgerTemplates
+                .AsNoTracking()
+                .Where(t => t.IsActive && (t.TenantId == Guid.Empty || t.TenantId == _tenant.CurrentTenantId))
+                .OrderBy(t => t.CategoryGroup)
+                .ThenBy(t => t.TemplateCode)
+                .ToListAsync(ct);
+
+            if (rows.Count == 0)
+            {
+                return Ok(DynamicLedgerRegistryHelper.GetBuiltInOperationsLedgerTemplates(_tenant.CurrentTenantId));
+            }
+            return Ok(rows);
+        }
+
+        [HttpPost("ledger-templates")]
+        [AllowAnonymous]
+        public async Task<IActionResult> UpsertDynamicLedgerTemplate([FromBody] Aegis.Domain.Entities.DynamicLedgerTemplate input, CancellationToken ct)
+        {
+            var normalized = DynamicLedgerRegistryHelper.NormalizeCustomTemplate(_tenant.CurrentTenantId, input);
+            var existing = await _db.DynamicLedgerTemplates
+                .FirstOrDefaultAsync(t => t.TenantId == _tenant.CurrentTenantId && t.TemplateCode == normalized.TemplateCode, ct);
+
+            if (existing == null)
+            {
+                _db.DynamicLedgerTemplates.Add(normalized);
+                await _db.SaveChangesAsync(ct);
+                return Ok(normalized);
+            }
+
+            existing.CategoryGroup = normalized.CategoryGroup;
+            existing.Title = normalized.Title;
+            existing.Emoji = normalized.Emoji;
+            existing.IsItOrIsoIsolated = normalized.IsItOrIsoIsolated;
+            existing.DefaultCadence = normalized.DefaultCadence;
+            existing.ColumnsJson = normalized.ColumnsJson;
+            existing.SampleRowsJson = normalized.SampleRowsJson;
+            existing.AutoIncidentOnError = normalized.AutoIncidentOnError;
+            existing.IsActive = true;
+            existing.UpdatedAt = DateTimeOffset.UtcNow;
+            await _db.SaveChangesAsync(ct);
+            return Ok(existing);
+        }
+
+        [HttpPost("ledger-templates/seed-ops")]
+        [AllowAnonymous]
+        public async Task<IActionResult> SeedOperationsLedgerTemplates(CancellationToken ct)
+        {
+            var builtIns = DynamicLedgerRegistryHelper.GetBuiltInOperationsLedgerTemplates(_tenant.CurrentTenantId);
+            var existingCodes = await _db.DynamicLedgerTemplates
+                .Where(t => t.TenantId == _tenant.CurrentTenantId)
+                .Select(t => t.TemplateCode)
+                .ToListAsync(ct);
+
+            var added = 0;
+            foreach (var tpl in builtIns)
+            {
+                if (!existingCodes.Contains(tpl.TemplateCode))
+                {
+                    _db.DynamicLedgerTemplates.Add(tpl);
+                    added++;
+                }
+            }
+            if (added > 0) await _db.SaveChangesAsync(ct);
+
+            // Also materialize each template as a Unified Information Asset (SubType = DYNAMIC_LEDGER)
+            var existingAssetCodes = await _db.IsmsAssets
+                .Where(a => a.TenantId == _tenant.CurrentTenantId && a.SubType == "DYNAMIC_LEDGER")
+                .Select(a => a.AssetCode)
+                .ToListAsync(ct);
+            var assetsAdded = 0;
+            foreach (var tpl in builtIns)
+            {
+                if (!existingAssetCodes.Contains(tpl.TemplateCode))
+                {
+                    var asset = DynamicLedgerRegistryHelper.BuildDynamicLedgerInformationAsset(_tenant.CurrentTenantId,
+                        new DynamicLedgerRegistryHelper.LedgerAssetRegistrationInput(
+                            tpl.TemplateCode, tpl.Title, tpl.CategoryGroup, "ORG",
+                            tpl.IsItOrIsoIsolated ? "CONFIDENTIAL" : "INTERNAL",
+                            "Phòng CNTT & Vận hành", "Cán bộ trực", "KSV / Trưởng phòng",
+                            "MAKER_CHECKER_PUBLISHER", tpl.TemplateCode, tpl.DefaultCadence, tpl.ColumnsJson, tpl.SampleRowsJson));
+                    _db.IsmsAssets.Add(asset);
+                    assetsAdded++;
+                }
+            }
+            if (assetsAdded > 0) await _db.SaveChangesAsync(ct);
+
+            return Ok(new { addedCount = added, assetsRegistered = assetsAdded, totalTemplates = builtIns.Count });
+        }
+
+        [HttpGet("ledger-assets")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ListDynamicLedgerInformationAssets(CancellationToken ct)
+        {
+            var rows = await _db.IsmsAssets
+                .AsNoTracking()
+                .Where(a => a.TenantId == _tenant.CurrentTenantId && a.AssetType == "INFORMATION" && a.SubType == "DYNAMIC_LEDGER")
+                .OrderBy(a => a.AssetCode)
+                .ToListAsync(ct);
+            return Ok(rows);
+        }
+
+        [HttpPost("ledger-assets/register")]
+        [AllowAnonymous]
+        public async Task<IActionResult> RegisterDynamicLedgerAsInformationAsset([FromBody] DynamicLedgerRegistryHelper.LedgerAssetRegistrationInput input, CancellationToken ct)
+        {
+            var built = DynamicLedgerRegistryHelper.BuildDynamicLedgerInformationAsset(_tenant.CurrentTenantId, input);
+            var existing = await _db.IsmsAssets
+                .FirstOrDefaultAsync(a => a.TenantId == _tenant.CurrentTenantId && a.AssetCode == built.AssetCode && a.SubType == "DYNAMIC_LEDGER", ct);
+
+            if (existing == null)
+            {
+                _db.IsmsAssets.Add(built);
+                await _db.SaveChangesAsync(ct);
+                return Ok(built);
+            }
+
+            existing.OrgTier = built.OrgTier;
+            existing.Name = built.Name;
+            existing.Classification = built.Classification;
+            existing.OwnerUnit = built.OwnerUnit;
+            existing.Custodian = built.Custodian;
+            existing.ControlNote = built.ControlNote;
+            existing.AttributesJson = built.AttributesJson;
+            existing.AuditSeal = built.AuditSeal;
+            existing.UpdatedAt = DateTimeOffset.UtcNow;
+            await _db.SaveChangesAsync(ct);
+            return Ok(existing);
+        }
     }
 }

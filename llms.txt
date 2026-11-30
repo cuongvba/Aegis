@@ -1,0 +1,18 @@
+# AegisGlobal (AGCI) — AI & Machine Entry Point (llms.txt)
+
+> The Cognitive Intelligence, Assessment & Sovereign Verification Standard.
+> Stack: .NET 10 (51 Controllers, 85 Unit Test Files) + React 19 (24 Modules, 13-Lang RTL) + Python 3.12 FastAPI (IRT 3-PL) + PostgreSQL (jsonb/GIN/RLS) + Redis 7 + Docker.
+
+## Primary Machine-Readable Knowledge Graph
+- [docs/AEGIS_SYS_AI_MANIFEST.json](docs/AEGIS_SYS_AI_MANIFEST.json): Complete `AegisSys` tree with subsystem versions, append-only `version_history`, verified `code_anchors`, `unit_tests`, `architectural_invariants`, `inter_subsystem_edges`, `competitor_comparison`, and `next_evolution_steps`.
+- [docs/schemas/aegis-sys-manifest.schema.json](docs/schemas/aegis-sys-manifest.schema.json): JSON Schema Draft 2020-12 validating `AEGIS_SYS_AI_MANIFEST.json`.
+
+## Human SSoT Entry Points
+- [README.md](README.md): Repository overview, 5 pillars, Docker quickstart.
+- [docs/README.md](docs/README.md): Executive summary, problem statement, vision, charter, competitive benchmarks & full directory map.
+- [docs/architecture/AEGIS_GLOBAL_HOLISTIC_EVALUATION_AND_FUTURE_SUPREMACY_2026.md](docs/architecture/AEGIS_GLOBAL_HOLISTIC_EVALUATION_AND_FUTURE_SUPREMACY_2026.md): Full evaluation against international standards & 3-horizon roadmap.
+- [docs/architecture/AEGIS_ISMS_AND_OMNIWORK_SYSTEM_DOSSIER.md](docs/architecture/AEGIS_ISMS_AND_OMNIWORK_SYSTEM_DOSSIER.md): ISMS ISO 27001:2022 & OmniWork OS v1.0-v4.1 + Tier-1 Production dossier.
+
+## Post-Upgrade Sync Gate
+- Skill: [.agents/skills/aegis-living-doc-sync-guardian/SKILL.md](.agents/skills/aegis-living-doc-sync-guardian/SKILL.md)
+- Verification command: `pwsh -File scripts/verify-docs-sync.ps1`

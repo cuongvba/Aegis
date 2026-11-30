@@ -25,5 +25,18 @@
     "mobileScan": "ຖ່າຍຮູບ PMC",
     "gpsBtn": "ບັນທຶກ GPS ແລະ ແຜນທີ່",
     "offlineSaved": "ອອບໄລນ໌: ບັນທຶກໄວ້ຊົ່ວຄາວແລ້ວ."
+  },
+  "ledgerRegistry": {
+    "viewerTitle": "Dynamic Operations & IT / Safety Ledgers",
+    "builtInItGroup": "Standard IT / PMC Ledgers",
+    "dbOpsGroup": "DB-Driven Ledgers (Surveillance · Safety · Payment)",
+    "openBtn": "Open Ledger",
+    "seedOpsBtn": "Seed 10 Ops Ledgers",
+    "addTplBtn": "+ DB Template",
+    "tplTitlePh": "New dynamic ledger title...",
+    "saveTplBtn": "Save to DB",
+    "seededMsg": "Seeded {{added}} templates (Total {{total}}).",
+    "savedCustomMsg": "Saved dynamic ledger template to DB (0ms ready).",
+    "assetGovLabel": "Information Asset Governance (Ledger ≡ Asset)"
   }
 }

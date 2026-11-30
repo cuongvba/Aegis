@@ -25,5 +25,18 @@
     "mobileScan": "모바일 PMC 스캔",
     "gpsBtn": "GPS 좌표 및 지도 기록",
     "offlineSaved": "오프라인: 로컬 큐에 저장되었으며 연결 시 자동 동기화됩니다."
+  },
+  "ledgerRegistry": {
+    "viewerTitle": "Dynamic Operations & IT / Safety Ledgers",
+    "builtInItGroup": "Standard IT / PMC Ledgers",
+    "dbOpsGroup": "DB-Driven Ledgers (Surveillance · Safety · Payment)",
+    "openBtn": "Open Ledger",
+    "seedOpsBtn": "Seed 10 Ops Ledgers",
+    "addTplBtn": "+ DB Template",
+    "tplTitlePh": "New dynamic ledger title...",
+    "saveTplBtn": "Save to DB",
+    "seededMsg": "Seeded {{added}} templates (Total {{total}}).",
+    "savedCustomMsg": "Saved dynamic ledger template to DB (0ms ready).",
+    "assetGovLabel": "Information Asset Governance (Ledger ≡ Asset)"
   }
 }

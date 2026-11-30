@@ -302,4 +302,43 @@ export const ismsApi = {
     const res = await api.post('/api/isms/unified-assets/schemas', payload);
     return res.data;
   },
+  async listDynamicLedgerTemplates(): Promise<{
+    id: string;
+    templateCode: string;
+    categoryGroup: string;
+    title: string;
+    emoji: string;
+    isItOrIsoIsolated: boolean;
+    defaultCadence: string;
+    columnsJson: string;
+    sampleRowsJson: string;
+  }[]> {
+    const res = await api.get('/api/isms/ledger-templates');
+    return res.data;
+  },
+  async saveDynamicLedgerTemplate(payload: {
+    templateCode: string;
+    categoryGroup: string;
+    title: string;
+    emoji?: string;
+    isItOrIsoIsolated?: boolean;
+    defaultCadence?: string;
+    columnsJson: string;
+    sampleRowsJson?: string;
+  }) {
+    const res = await api.post('/api/isms/ledger-templates', payload);
+    return res.data;
+  },
+  async seedOperationsLedgerTemplates(): Promise<{ addedCount: number; assetsRegistered?: number; totalTemplates: number }> {
+    const res = await api.post('/api/isms/ledger-templates/seed-ops');
+    return res.data;
+  },
+  async listLedgerAssets(): Promise<{ id: string; assetCode: string; orgTier: string; name: string; ownerUnit: string; custodian: string; controlNote: string; auditSeal: string }[]> {
+    const res = await api.get('/api/isms/ledger-assets');
+    return res.data;
+  },
+  async registerLedgerAsAsset(payload: Record<string, unknown>) {
+    const res = await api.post('/api/isms/ledger-assets/register', payload);
+    return res.data;
+  },
 };

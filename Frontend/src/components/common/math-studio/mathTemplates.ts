@@ -234,4 +234,32 @@ export const MATH_STUDIO_CATEGORIES: MathCategory[] = [
       },
     ],
   },
+  {
+    id: 'quantum_physics',
+    title: 'Lượng tử & Vật lý Lý thuyết',
+    iconName: 'Atom',
+    items: [
+      { id: 'sym_lambdabar', label: '\\lambdabar', latex: '\\lambdabar', description: 'Bước sóng Compton rút gọn (\\lambdabar)' },
+      { id: 'sym_planck', label: '\\hbar', latex: '\\hbar', description: 'Hằng số Planck rút gọn (\\hbar / \\planck)' },
+      { id: 'sym_hat_op', label: '\\hat{U}', latex: '\\hat{U}', description: 'Toán tử mũ 1 ký tự (\\hat{U})' },
+      { id: 'sym_dagger', label: '\\hat{U}^\\dagger', latex: '\\hat{U}^\\dagger', description: 'Liên hợp Hermite (\\dagger)' },
+      { id: 'sym_star_sup', label: 'U^*', latex: 'U^*', description: 'Liên hợp phức có mũ ^*' },
+      { id: 'sym_ket', label: '|\\psi\\rangle', latex: '\\ket{\\psi}', description: 'Ký hiệu Dirac Ket (\\ket{\\psi})' },
+      { id: 'sym_bra', label: '\\langle\\phi|', latex: '\\bra{\\phi}', description: 'Ký hiệu Dirac Bra (\\bra{\\phi})' },
+      { id: 'sym_lie', label: '\\mathcal{L}_X', latex: '\\lie_X', description: 'Đạo hàm Lie / Toán tử Lie (\\lie)' },
+      { id: 'sym_lie_alg', label: '\\mathfrak{so}(3)', latex: '\\mathfrak{so}(3), \\mathfrak{su}(2)', description: 'Đại số Lie so(3), su(2)' },
+      {
+        id: 'tpl_compton',
+        label: '\\lambdabar_C = \\frac{\\hbar}{mc}',
+        latex: '\\lambdabar_C = \\frac{\\hbar}{(\\hbar\\omega / c^2)c} = \\frac{c}{\\omega}',
+        description: 'Bước sóng Compton rút gọn & bán kính nút xoáy',
+      },
+      {
+        id: 'tpl_unitary',
+        label: '\\hat{U}^\\dagger \\hat{U} = \\mathbf{I}',
+        latex: '\\hat{U}^\\dagger \\hat{U} = \\mathbf{I}',
+        description: 'Điều kiện bảo toàn thông tin Unitary',
+      },
+    ],
+  },
 ];

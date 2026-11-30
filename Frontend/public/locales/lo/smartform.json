@@ -1,0 +1,23 @@
+{
+  "title": "Aegis SmartForm OS — Dynamic Forms, NFC ID & Information Asset Tree",
+  "subtitle": "DOCX/HTML Dynamic Tables · 1-Tap NFC/QR ID Intake · Inspection Checklists & Defects · OU/Group CRUDAPIE",
+  "seedBtn": "Seed Taxonomy & Templates",
+  "nfcTitle": "1. 1-Tap NFC / QR Customer ID Intake",
+  "nfcBtn": "Decode & Save Customer Asset",
+  "tableTitle": "2. Dynamic List Table Data",
+  "addRowBtn": "+ Add Row",
+  "previewBtn": "Preview HTML",
+  "downloadDocxBtn": "Download .DOCX",
+  "saveDocBtn": "Save as Information Asset",
+  "taxonomyTitle": "3. Flexible Document Taxonomy Tree",
+  "inspectBtn": "Run Inspection Checklist",
+  "ouGroupTitle": "4. Test OU / Group CRUDAPIE Governance",
+  "v2Title": "SmartForm v2.0 — HTML5 Canonical IR & CSV/XLSX Data Bridge",
+  "exportXlsxBtn": "Export XLSX with =SUM()",
+  "transpileBtn": "Transpile HTML5 IR & Render",
+  "ingestCsvBtn": "Ingest CSV to Asset Vault",
+  "accountingTitle": "Asset Valuation, Quantitative Spec & Accounting Journals",
+  "exportJournalBtn": "Export Journal CSV",
+  "registerAssetBtn": "Register & Post GL",
+  "depreciateBtn": "Depreciate 1 Period"
+}

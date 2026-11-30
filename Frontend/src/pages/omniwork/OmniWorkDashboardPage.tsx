@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Clock, FileText, Home, Lock, PauseCircle, Plus, QrCode, RefreshCw, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { LanguageSwitcher } from '@/widgets/app-header/LanguageSwitcher';
+import { useSystemCapabilities } from '@/shared/hooks/useSystemCapabilities';
 import {
   omniworkApi,
   type CausalWorkFlowDto,
@@ -41,6 +42,7 @@ const SLA_BADGE: Record<string, string> = {
 
 export const OmniWorkDashboardPage: React.FC = () => {
   const { t } = useTranslation('omniwork');
+  const caps = useSystemCapabilities();
   const navigate = useNavigate();
   const [section, setSection] = useState<'ITEMS' | 'TEMPLATES' | 'KPI' | 'ECOSYSTEM' | 'DAG' | 'LEGACY' | 'IOT' | 'PACKS' | 'GOVERNANCE'>('ITEMS');
   const [roleView, setRoleView] = useState<'ADMIN' | 'MANAGER' | 'EXECUTOR'>('ADMIN');
@@ -160,6 +162,9 @@ export const OmniWorkDashboardPage: React.FC = () => {
             <p className="text-xs text-slate-400">{t('subtitle')}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded-lg border px-2 py-1 font-mono text-[10px] font-bold ${caps.isNanoLite ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300' : 'border-sky-500/40 bg-sky-950/40 text-sky-300'}`}>
+              {caps.worldProfile} ({caps.recommendedMemoryBudgetMb}MB)
+            </span>
             <LanguageSwitcher />
             <button onClick={() => navigate('/dispatches')} className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs hover:bg-slate-700">{t('nav.dispatches')}</button>
             <button onClick={() => navigate('/isms')} className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs hover:bg-slate-700">{t('nav.isms')}</button>

@@ -778,5 +778,17 @@ Hệ thống tích hợp thuật toán **Spatial Geometric Y-Interval Matching**
 
 ---
 
+## 10. PHÂN HỆ DOANH NGHIỆP, SÁNG TẠO & QUẢN TRỊ TOÀN CẦU MỞ RỘNG (2026 EXPANSION)
+
+Bên cạnh lõi Khảo thí Thích ứng, Bóc tách Tài liệu & Đấu trường Gameshow ở Mục 1–9, hệ sinh thái **AegisGlobal** đã mở rộng đồng bộ thêm **5 phân hệ lớn** (chi tiết đặc tả tại các hồ sơ SSoT tương ứng):
+
+1. **Aegis Kids World (3–11 Tuổi & Neural TTS)**: Phân hệ giáo dục di sản, lịch sử, toán/tư duy đa giác quan (`KidsWorldController`, `KidsVoiceService`, `KIDS_DYNAMIC_STUDIO_PLAYBOOK.md`) — chi tiết tại [AEGIS_KIDS_WORLD_CHARTER_AND_GUIDE.md](file:///d:/Cuong/DuAn/mybank/AegisGlobal/docs/AEGIS_KIDS_WORLD_CHARTER_AND_GUIDE.md).
+2. **Office-Free Studio, Visual Lab & V-OS Sonic Studio**: Soạn thảo tài liệu A4, đối chiếu OMML/MathType/PDF (`OfficeWorkspaceController`), phòng lab trực quan 60fps và studio âm thanh (`VosMusicController`) — chi tiết tại [AEGIS_OFFICE_FREE_STUDIO_GUIDE.md](file:///d:/Cuong/DuAn/mybank/AegisGlobal/docs/AEGIS_OFFICE_FREE_STUDIO_GUIDE.md).
+3. **ISMS ISO/IEC 27001:2022 & Sổ IT Liên Hoàn (`/isms`)**: Đồ thị Tài sản–Pháp lý Hợp nhất (`IsmsUnifiedAsset`), kiểm tra 2 tầng `PMC-02 + AD-06`, Mobile AI/LED + Offline-First Queue, cô lập sổ nhạy cảm `IT_ISMS_ONLY` khỏi `/work-ledger`.
+4. **OmniWork OS v1.0–v4.1 & Phân quyền 8-bit `CRUDAPIE` / SoD (`/omniwork` & `/cskh`)**: Khép vòng Công văn `/dispatches` & `/isms`, SLA Pause-Aware `75%/100%`, Causal Fork-Join DAG + `AI_QA_AUDITOR`, Legacy Bridge (5 connectors), IoT + GPS Haversine, 6 Gói Ngành nghề + VRP, Banking 3-Tier SoD (`GDV → KSV → Lãnh đạo`), Dual-Admin, Quorum `> 50%`, `OmniWorkStrictAuthFilter` — chi tiết tại [AEGIS_ISMS_AND_OMNIWORK_SYSTEM_DOSSIER.md](file:///d:/Cuong/DuAn/mybank/AegisGlobal/docs/architecture/AEGIS_ISMS_AND_OMNIWORK_SYSTEM_DOSSIER.md).
+5. **Đa Ngôn Ngữ Toàn Cầu (13 Thứ Tiếng + RTL) & Đối Chuẩn Quốc Tế**: Hạ tầng `i18next` hỗ trợ 13 ngôn ngữ (`vi, en, zh, es, fr, ru, hi, pt, id, lo, ja, ko, ar` kèm `dir="rtl"`), đánh giá tổng thể tại [AEGIS_GLOBAL_HOLISTIC_EVALUATION_AND_FUTURE_SUPREMACY_2026.md](file:///d:/Cuong/DuAn/mybank/AegisGlobal/docs/architecture/AEGIS_GLOBAL_HOLISTIC_EVALUATION_AND_FUTURE_SUPREMACY_2026.md).
+
+---
+
 > **Lời kết của Tổng Công Trình Sư No.1:**  
 > *"Aegis không đơn thuần là một phần mềm khảo thí. Đây là một thánh đường tri thức nơi công nghệ tiên tiến nhất phục vụ cho niềm say mê học tập bất tận của con người. Tri thức là sức mạnh — và Aegis là bệ phóng đưa tri thức ấy vươn tới những đỉnh cao rực rỡ nhất!"*

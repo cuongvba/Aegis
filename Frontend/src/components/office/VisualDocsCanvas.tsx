@@ -17,6 +17,7 @@ import {
   Minus,
 } from 'lucide-react';
 import { compileMathAndMarkdownHtml } from '@/shared/lib/quiz/mathHtmlCompiler';
+import { getPageDimensions, type PageOrientation, type PaperSizeCode } from './pageLayoutConfig';
 
 interface VisualDocsCanvasProps {
   markdown: string;
@@ -25,6 +26,9 @@ interface VisualDocsCanvasProps {
   zoomPct: number;
   fontFamily: string;
   fontSizePx: number;
+  paperSize?: PaperSizeCode;
+  orientation?: PageOrientation;
+  zenMode?: boolean;
 }
 
 export const VisualDocsCanvas: React.FC<VisualDocsCanvasProps> = ({
@@ -34,7 +38,11 @@ export const VisualDocsCanvas: React.FC<VisualDocsCanvasProps> = ({
   zoomPct,
   fontFamily,
   fontSizePx,
+  paperSize = 'A4',
+  orientation = 'portrait',
+  zenMode = false,
 }) => {
+  const dims = getPageDimensions(paperSize, orientation);
   const editorRef = useRef<HTMLDivElement | null>(null);
   const imgInputRef = useRef<HTMLInputElement | null>(null);
   const lastSyncedRef = useRef<string>('');
@@ -60,6 +68,18 @@ export const VisualDocsCanvas: React.FC<VisualDocsCanvasProps> = ({
     onSyncMarkdown(text);
   };
 
+  const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const plain = e.clipboardData.getData('text/plain');
+    if (!plain) return;
+    if (/[\\$]|[_^]\{/.test(plain)) {
+      e.preventDefault();
+      const html = compileMathAndMarkdownHtml(plain, 1.35) || plain;
+      document.execCommand('insertHTML', false, html);
+      lastSyncedRef.current = plain;
+      onSyncMarkdown(plain);
+    }
+  };
+
   const insertTable = () => {
     const html =
       '<table style="width:100%;border-collapse:collapse;margin:12px 0;">' +
@@ -83,6 +103,7 @@ export const VisualDocsCanvas: React.FC<VisualDocsCanvasProps> = ({
   return (
     <div className="space-y-2.5 flex-1 min-w-0">
       {/* Google Docs Visual Formatting Bar */}
+      {!zenMode && (
       <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-slate-900 border border-slate-800 px-3 py-1.5 print:hidden">
         <button type="button" onClick={() => exec('undo')} className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300" title="Hoàn tác"><Undo2 size={14} /></button>
         <button type="button" onClick={() => exec('redo')} className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300" title="Làm lại"><Redo2 size={14} /></button>
@@ -123,21 +144,26 @@ export const VisualDocsCanvas: React.FC<VisualDocsCanvasProps> = ({
           <Sigma size={13} /> Chèn Công thức
         </button>
       </div>
+      )}
 
       {/* Google Docs A4 Paper Workspace */}
-      <div className="rounded-2xl border border-slate-700 bg-slate-300/90 p-4 sm:p-7 max-h-[68vh] overflow-auto print:bg-white print:border-0 print:p-0 print:max-h-none">
+      <div className={`rounded-2xl border border-slate-700 bg-slate-300/90 p-4 sm:p-7 ${zenMode ? 'max-h-[90vh]' : 'max-h-[68vh]'} overflow-auto print:bg-white print:border-0 print:p-0 print:max-h-none`}>
         <div
           ref={editorRef}
           contentEditable
           suppressContentEditableWarning
           onInput={syncUp}
+          onPaste={handlePaste}
           style={{
+            width: `${dims.widthPx}px`,
+            maxWidth: '100%',
+            minHeight: `${dims.heightPx}px`,
             transform: `scale(${zoomPct / 100})`,
             transformOrigin: 'top center',
             fontFamily,
             fontSize: `${fontSizePx}px`,
           }}
-          className="mx-auto max-w-[794px] min-h-[960px] rounded-lg bg-white px-8 py-10 sm:px-14 sm:py-12 text-slate-900 shadow-2xl focus:outline-none leading-relaxed space-y-2 print:shadow-none print:p-0"
+          className="mx-auto rounded-lg bg-white px-8 py-10 sm:px-14 sm:py-12 text-slate-900 shadow-2xl focus:outline-none leading-relaxed space-y-2 print:shadow-none print:p-0"
         />
       </div>
     </div>

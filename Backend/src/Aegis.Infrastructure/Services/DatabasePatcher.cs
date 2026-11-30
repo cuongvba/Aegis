@@ -47,6 +47,8 @@ namespace Aegis.Infrastructure.Services
                 await EnsurePatchHistoryTableExistsAsync(cancellationToken);
                 await EnsureUnifiedIsmsAssetTablesAsync(cancellationToken);
                 await EnsureOmniWorkTablesAsync(cancellationToken);
+                await EnsureSmartFormTablesAsync(cancellationToken);
+                await EnsureAssetFinancialTablesAsync(cancellationToken);
 
                 // 2. Thu thập danh sách các bản vá (ưu tiên thư mục Config ngoài -> fallback Embedded)
                 var patchSources = GetPatchSources();
@@ -178,7 +180,170 @@ namespace Aegis.Infrastructure.Services
                     ""ShowInTable"" boolean NOT NULL DEFAULT false,
                     ""DisplayOrder"" integer NOT NULL DEFAULT 0
                 );
-                CREATE INDEX IF NOT EXISTS ""IX_AssetAttributeSchemas_Tenant_SubType"" ON ""AssetAttributeSchemas"" (""TenantId"", ""SubType"");";
+                CREATE INDEX IF NOT EXISTS ""IX_AssetAttributeSchemas_Tenant_SubType"" ON ""AssetAttributeSchemas"" (""TenantId"", ""SubType"");
+
+                CREATE TABLE IF NOT EXISTS ""DynamicLedgerTemplates"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""TemplateCode"" text NOT NULL,
+                    ""CategoryGroup"" text NOT NULL DEFAULT 'IT_SERVER_ROOM',
+                    ""Title"" text NOT NULL,
+                    ""Emoji"" text NOT NULL DEFAULT '📋',
+                    ""IsItOrIsoIsolated"" boolean NOT NULL DEFAULT true,
+                    ""DefaultCadence"" text NOT NULL DEFAULT 'DAILY',
+                    ""ColumnsJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""SampleRowsJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""AutoIncidentOnError"" boolean NOT NULL DEFAULT true,
+                    ""IsActive"" boolean NOT NULL DEFAULT true,
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now(),
+                    ""UpdatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+                CREATE UNIQUE INDEX IF NOT EXISTS ""IX_DynamicLedgerTemplates_Tenant_Code"" ON ""DynamicLedgerTemplates"" (""TenantId"", ""TemplateCode"");";
+            await _db.Database.ExecuteSqlRawAsync(sql, ct);
+        }
+
+        private async Task EnsureSmartFormTablesAsync(CancellationToken ct)
+        {
+            const string sql = @"
+                CREATE TABLE IF NOT EXISTS ""SmartFormTemplates"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""TemplateCode"" text NOT NULL,
+                    ""DocSubType"" text NOT NULL DEFAULT 'CONTRACT',
+                    ""Name"" text NOT NULL,
+                    ""OutputFormat"" text NOT NULL DEFAULT 'HTML',
+                    ""BodyTemplate"" text NOT NULL DEFAULT '',
+                    ""BindingSchemaJson"" jsonb NOT NULL DEFAULT '{{}}'::jsonb,
+                    ""DynamicTablesJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""DefaultApprovalMode"" text NOT NULL DEFAULT 'MAKER_CHECKER_PUBLISHER',
+                    ""DefaultPolicyCode"" text NOT NULL DEFAULT 'CONTRACT',
+                    ""IsActive"" boolean NOT NULL DEFAULT true,
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now(),
+                    ""UpdatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+                CREATE UNIQUE INDEX IF NOT EXISTS ""IX_SmartFormTemplates_Tenant_Code"" ON ""SmartFormTemplates"" (""TenantId"", ""TemplateCode"");
+
+                CREATE TABLE IF NOT EXISTS ""DocumentTaxonomyNodes"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""NodeCode"" text NOT NULL,
+                    ""DisplayName"" text NOT NULL,
+                    ""ParentNodeCode"" text NOT NULL DEFAULT '',
+                    ""AllowedChildCodesJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""DefaultPolicyCode"" text NOT NULL DEFAULT '',
+                    ""DefaultInspectionCode"" text NOT NULL DEFAULT '',
+                    ""OrgTierScope"" text NOT NULL DEFAULT 'ALL',
+                    ""DisplayOrder"" integer NOT NULL DEFAULT 0
+                );
+                CREATE UNIQUE INDEX IF NOT EXISTS ""IX_DocumentTaxonomyNodes_Tenant_Code"" ON ""DocumentTaxonomyNodes"" (""TenantId"", ""NodeCode"");
+
+                CREATE TABLE IF NOT EXISTS ""InspectionChecklistTemplates"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""ChecklistCode"" text NOT NULL,
+                    ""DocSubType"" text NOT NULL DEFAULT 'CONTRACT',
+                    ""Title"" text NOT NULL,
+                    ""CriteriaJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+
+                CREATE TABLE IF NOT EXISTS ""DocumentDefectRecords"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""DefectCode"" text NOT NULL,
+                    ""DocumentAssetId"" uuid NOT NULL,
+                    ""ChecklistCode"" text NOT NULL DEFAULT '',
+                    ""CriterionKey"" text NOT NULL DEFAULT '',
+                    ""Severity"" text NOT NULL DEFAULT 'MAJOR',
+                    ""Title"" text NOT NULL DEFAULT '',
+                    ""Description"" text NOT NULL DEFAULT '',
+                    ""AssignedOuOrGroup"" text NOT NULL DEFAULT '',
+                    ""LinkedWorkItemCode"" text NOT NULL DEFAULT '',
+                    ""Status"" text NOT NULL DEFAULT 'OPEN',
+                    ""ReportedBy"" text NOT NULL DEFAULT '',
+                    ""CreatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+                CREATE INDEX IF NOT EXISTS ""IX_DocumentDefectRecords_Doc"" ON ""DocumentDefectRecords"" (""TenantId"", ""DocumentAssetId"", ""Status"");
+
+                CREATE TABLE IF NOT EXISTS ""VariableAliasMappings"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""AliasName"" text NOT NULL,
+                    ""CanonicalKey"" text NOT NULL,
+                    ""DefaultPipes"" text NOT NULL DEFAULT '',
+                    ""SourceDomain"" text NOT NULL DEFAULT 'CUSTOMER',
+                    ""IsActive"" boolean NOT NULL DEFAULT true
+                );
+
+                CREATE TABLE IF NOT EXISTS ""DataMappingProfiles"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""ProfileCode"" text NOT NULL,
+                    ""Name"" text NOT NULL,
+                    ""SourceType"" text NOT NULL DEFAULT 'CSV_XLSX',
+                    ""TargetMode"" text NOT NULL DEFAULT 'BOTH',
+                    ""TargetSubType"" text NOT NULL DEFAULT 'CUSTOMER_PROFILE',
+                    ""TableName"" text NOT NULL DEFAULT 'FinancialIndicators',
+                    ""HeaderSignatureHash"" text NOT NULL DEFAULT '',
+                    ""ColumnMappingsJson"" jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    ""UpdatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );";
+            await _db.Database.ExecuteSqlRawAsync(sql, ct);
+        }
+
+        private async Task EnsureAssetFinancialTablesAsync(CancellationToken ct)
+        {
+            const string sql = @"
+                CREATE TABLE IF NOT EXISTS ""AssetFinancialProfiles"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""AssetId"" uuid NOT NULL,
+                    ""AssetCode"" text NOT NULL,
+                    ""UnitOfMeasure"" text NOT NULL DEFAULT 'Cái',
+                    ""Quantity"" numeric(18,4) NOT NULL DEFAULT 1,
+                    ""AvailableQuantity"" numeric(18,4) NOT NULL DEFAULT 1,
+                    ""ReservedQuantity"" numeric(18,4) NOT NULL DEFAULT 0,
+                    ""UnitConversionJson"" jsonb NOT NULL DEFAULT '{{}}'::jsonb,
+                    ""CurrencyCode"" text NOT NULL DEFAULT 'VND',
+                    ""ExchangeRate"" numeric(18,6) NOT NULL DEFAULT 1,
+                    ""OriginalCost"" numeric(18,2) NOT NULL DEFAULT 0,
+                    ""AccumulatedDepreciation"" numeric(18,2) NOT NULL DEFAULT 0,
+                    ""NetBookValue"" numeric(18,2) NOT NULL DEFAULT 0,
+                    ""FairMarketValue"" numeric(18,2) NOT NULL DEFAULT 0,
+                    ""SalvageValue"" numeric(18,2) NOT NULL DEFAULT 0,
+                    ""DepreciationMethod"" text NOT NULL DEFAULT 'STRAIGHT_LINE',
+                    ""UsefulLifeMonths"" integer NOT NULL DEFAULT 60,
+                    ""TotalExpectedUnits"" numeric(18,4) NOT NULL DEFAULT 0,
+                    ""InServiceDate"" text NOT NULL DEFAULT '',
+                    ""AccountingClass"" text NOT NULL DEFAULT 'FIXED_ASSET_TANGIBLE',
+                    ""GlAssetAccount"" text NOT NULL DEFAULT '2113',
+                    ""GlDeprAccount"" text NOT NULL DEFAULT '2141',
+                    ""GlExpenseAccount"" text NOT NULL DEFAULT '6424',
+                    ""CostCenterCode"" text NOT NULL DEFAULT 'HO',
+                    ""VatRate"" numeric(6,4) NOT NULL DEFAULT 0.10,
+                    ""UpdatedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+                CREATE UNIQUE INDEX IF NOT EXISTS ""IX_AssetFinancialProfiles_Tenant_Code"" ON ""AssetFinancialProfiles"" (""TenantId"", ""AssetCode"");
+
+                CREATE TABLE IF NOT EXISTS ""AccountingJournalEntries"" (
+                    ""Id"" uuid PRIMARY KEY,
+                    ""TenantId"" uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+                    ""JournalCode"" text NOT NULL,
+                    ""EventType"" text NOT NULL,
+                    ""AssetId"" uuid NOT NULL,
+                    ""AssetCode"" text NOT NULL,
+                    ""DebitAccount"" text NOT NULL,
+                    ""CreditAccount"" text NOT NULL,
+                    ""Amount"" numeric(18,2) NOT NULL DEFAULT 0,
+                    ""CurrencyCode"" text NOT NULL DEFAULT 'VND',
+                    ""BaseCurrencyAmount"" numeric(18,2) NOT NULL DEFAULT 0,
+                    ""CostCenterCode"" text NOT NULL DEFAULT 'HO',
+                    ""SourceDocumentCode"" text NOT NULL DEFAULT '',
+                    ""Description"" text NOT NULL DEFAULT '',
+                    ""AuditSeal"" text NOT NULL DEFAULT '',
+                    ""PostedAt"" timestamp with time zone NOT NULL DEFAULT now()
+                );
+                CREATE INDEX IF NOT EXISTS ""IX_AccountingJournalEntries_Tenant_Asset"" ON ""AccountingJournalEntries"" (""TenantId"", ""AssetCode"", ""PostedAt"");";
             await _db.Database.ExecuteSqlRawAsync(sql, ct);
         }
 

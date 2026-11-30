@@ -25,5 +25,18 @@
     "mobileScan": "Chụp ảnh PMC",
     "gpsBtn": "Ghi Tọa độ GPS & Bản đồ",
     "offlineSaved": "Mất mạng: Đã lưu hàng đợi Offline cục bộ, sẽ tự đồng bộ khi có sóng."
+  },
+  "ledgerRegistry": {
+    "viewerTitle": "Sổ Theo Dõi Chuyên Đề & Nhật Ký IT / An Toàn",
+    "builtInItGroup": "Sổ IT / PMC Chuẩn",
+    "dbOpsGroup": "Sổ Động Từ DB (Giám sát · An toàn · Thanh toán)",
+    "openBtn": "Mở Sổ",
+    "seedOpsBtn": "Nạp 10 Sổ Giám Sát/PCCC/ATM",
+    "addTplBtn": "+ Mẫu Sổ DB",
+    "tplTitlePh": "Tên sổ theo dõi mới...",
+    "saveTplBtn": "Lưu Mẫu DB",
+    "seededMsg": "Đã nạp {{added}} mẫu sổ mới (Tổng {{total}} mẫu).",
+    "savedCustomMsg": "Đã lưu mẫu sổ động vào DB (0ms sẵn sàng).",
+    "assetGovLabel": "Tài sản Thông tin (Sổ ≡ Asset)"
   }
 }

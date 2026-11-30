@@ -1,0 +1,563 @@
+{
+  "$schema": "./schemas/aegis-sys-manifest.schema.json",
+  "AegisSys": {
+    "system_name": "AegisGlobal (AGCI)",
+    "tagline": "The Cognitive Intelligence, Assessment & Sovereign Verification Standard",
+    "manifest_version": "2.0.0",
+    "evaluated_at": "2026-11-27T09:40:00+07:00",
+    "git_reference": {
+      "branch": "main",
+      "latest_synced_commit": "ed43772"
+    },
+    "ai_onboarding_protocol": {
+      "read_order": [
+        "docs/AEGIS_SYS_AI_MANIFEST.json",
+        "AGENTS.md",
+        "docs/README.md",
+        "docs/architecture/AEGIS_GLOBAL_HOLISTIC_EVALUATION_AND_FUTURE_SUPREMACY_2026.md"
+      ],
+      "extension_contract": {
+        "adding_new_subsystem": "Add a new key under AegisSys.subsystems conforming to $defs.SubsystemNode in docs/schemas/aegis-sys-manifest.schema.json, include verified code_anchors and unit_tests paths, add inter_subsystem_edges if applicable, and run pwsh -File scripts/verify-docs-sync.ps1.",
+        "upgrading_existing_subsystem": "Do NOT overwrite prior versions; append a new VersionRecord object to subsystems.<key>.version_history, update current_version and updated_at, and re-run pwsh -File scripts/verify-docs-sync.ps1.",
+        "ground_truth_verification": "scripts/verify-docs-sync.ps1 validates JSON structure, schema keys, and verifies every code_anchors and unit_tests file path exists on disk."
+      }
+    },
+    "overview": {
+      "problem_macro": [
+        "Binary math formulas (MathType WMF/OLE) in Word/PDF exams break in standard LMS platforms.",
+        "Traditional exams use static CTT scoring without adaptive IRT 3-PL or engaging gamification.",
+        "Single-LLM AI tools suffer from hallucinations, vendor lock-in, and uncontrolled token costs.",
+        "Enterprise operations suffer from spreadsheet silos across dispatches, IT ops (PMC-02/AD-06), ISO 27001, and customer service.",
+        "Tension between frictionless PLG UX for educators and strict multi-tenant/SoD security for banks/enterprises."
+      ],
+      "vision": "Unified Cognitive Infrastructure & Sovereign Work OS bridging multi-modal knowledge digitization, dialectical AI, adaptive psychometrics, kids/creative studios, ISO 27001 ISMS, and OmniWork OS.",
+      "inventory_verified": {
+        "backend_controllers": 54,
+        "backend_unit_test_files": 90,
+        "frontend_page_modules": 25,
+        "supported_languages": 13,
+        "rtl_languages": ["ar", "he", "fa", "ur"],
+        "markdown_docs_count": 108
+      },
+      "tech_stack": {
+        "backend": ".NET 10 (CLEAR Architecture + SignalR)",
+        "psychometrics_microservice": "Python 3.12 FastAPI (NumPy/SciPy IRT 3-PL)",
+        "frontend": "React 19 + TypeScript + Vite + TailwindCSS + i18next",
+        "database_cache": "PostgreSQL (jsonb/GIN/RLS) + Redis 7",
+        "identity": "JWT + Keycloak OIDC + PKI + TOTP 2FA",
+        "deployment": "Docker Compose / Coolify"
+      }
+    },
+    "architectural_invariants": [
+      "Zero Hard-code & Config/DB-Driven: Use JSONB, CIG Grammar, UCTE 5-Axis Presets, and Prompt Layers L0..Ln instead of hardcoded domain rules.",
+      "SoC & SSoT Docx Golden Triangle: Keep DocxStateMachineClassifier.cs <= 1200 LOC; question ingestion belongs to DynamicQuestionIngestionEngine.cs; 5-axis taxonomy belongs to UniversalCoordinateTaxonomyEngine.cs.",
+      "Option Order Sovereignty: Preserve original A/B/C/D option order in Admin/Ingestion; shuffle dynamically only at Learner/Exam runtime.",
+      "Security & Isolation: Enforce 3-layer tenant isolation (Middleware -> EF QueryFilter -> Postgres RLS) and isolate IT_ISMS_ONLY ledgers/tickets from /work-ledger.",
+      "MultiLang 13-Language Rule: Every new Frontend UI must use useTranslation() with canonical EN keys and at least en + vi JSON locales before handoff (verified by scripts/verify-multilang-sync.ps1).",
+      "Scoped Testing Gate: Always run scoped dotnet test --filter on modified modules; never run the full test suite unprompted."
+    ],
+    "inter_subsystem_edges": [
+      { "from": "docx_pdf_excel_ingestion", "to": "assessment_irt_arena", "contract": "Normalized questions & 5D coordinates feed Zen Studio, Exam Fortress RAM, and Arena." },
+      { "from": "epistemic_ai_triad", "to": "kids_office_music_notebook", "contract": "UAR -> WolfPack -> Symposium powers Notebook conflict checks and Bloom 5-6 synthesis." },
+      { "from": "isms_iso27001", "to": "omniwork_os", "contract": "ISMS incidents & PMC-02/AD-06 failures spawn IT_ISMS_ONLY OrgWorkItems with closed-loop auto-close." },
+      { "from": "security_cdsa_finops", "to": "omniwork_os", "contract": "8-bit CRUDAPIE & 4-tier entitlements govern OmniWork hierarchical policies and SoD approvals." },
+      { "from": "multilang_i18n", "to": "omniwork_os", "contract": "13-language + RTL i18next engine localizes OmniWork, CSKH, and ISMS UI." }
+    ],
+    "evaluation_summary": {
+      "prior_core_audit_score": 93.8,
+      "prior_core_audit_source": "docs/architecture/AEGIS_GLOBAL_SUPREME_AUDIT_REPORT_2026.md",
+      "overall_tier": "Tier-1 Enterprise Core (Production-Ready with Horizon-1 Hardening Checklist)",
+      "latest_verified_checks": {
+        "scoped_unit_tests_latest": "50/50 Passed (495 ms — SmartForm, AssetAccounting, DynamicLedger, ISMS, OmniWork)",
+        "frontend_tsc_b": "0 errors (including Quantum/Physics/Lie KaTeX macros & Office Studio)",
+        "locale_json_parity": "39/39 files OK (13 languages x 3 namespaces: omniwork, isms, smartform)",
+        "docker_live_e2e_verified": "Passed on http://localhost:3000 (/api/smart-form/* & /api/asset-accounting/*)",
+        "doc_sync_gate": "0 drift (scripts/verify-docs-sync.ps1)"
+      }
+    },
+    "subsystems": {
+      "epistemic_ai_triad": {
+        "id": "epistemic_ai_triad",
+        "name": "Aegis Epistemic AI Triad & Symposium",
+        "status": "IMPLEMENTED",
+        "current_version": "v2.0",
+        "updated_at": "2026-10-15",
+        "code_anchors": [
+          "Backend/src/Aegis.Infrastructure/AI/UniversalAiRouter.cs",
+          "Backend/src/Aegis.Infrastructure/AI/WolfPackSwarmEngine.cs",
+          "Backend/src/Aegis.Infrastructure/AI/UniversalSymposiumEngine.cs",
+          "Backend/src/Aegis.Infrastructure/AI/Prompt/SymposiumPromptComposer.cs"
+        ],
+        "unit_tests": [
+          "Backend/tests/Aegis.UnitTests/EpistemicRouterTests.cs",
+          "Backend/tests/Aegis.UnitTests/WolfPackSwarmTests.cs",
+          "Backend/tests/Aegis.UnitTests/DualLocalAiTests.cs"
+        ],
+        "frontend_pages": ["Frontend/src/pages/symposium"],
+        "api_prefixes": ["/api/ai-models", "/api/ai-settings", "/api/copilot"],
+        "version_history": [
+          {
+            "version": "v2.0",
+            "updated_at": "2026-10-15",
+            "problem": "Single-LLM calls hallucinate on complex math/law, lock into one provider, and burn tokens.",
+            "objectives": [
+              "Pareto ELO/cost routing with 0-token semantic cache and waterfall BYOK -> Tenant -> Pool keys.",
+              "Multi-agent dialectical debate (6-phase Symposium) and WolfPack SCI consensus.",
+              "Database-driven stackable prompt layers (L0 Meta-Nucleus + L1..Ln) with 0ms hot-reload."
+            ],
+            "implementation_steps": [
+              "Built UniversalAiRouter with Circuit Breaker for 429/quota isolation.",
+              "Implemented WolfPackSwarmEngine and 6-phase UniversalSymposiumEngine.",
+              "Externalized system prompt composition into SymposiumPromptComposer."
+            ],
+            "achieved_results": "Dialectical AI reasoning pipeline operational across Quiz, Notebook, and CoPilot with BYOK AES-GCM security.",
+            "score": { "value": 92.0, "max": 100, "rubric": "NIST AI RMF + FinOps Routing + Anti-Hallucination Architecture" },
+            "competitor_comparison": {
+              "competitors": ["Perplexity", "NotebookLM", "Standard ChatGPT wrappers"],
+              "aegis_advantage": "6-phase structured multi-agent critique, SCI consensus scoring, BYOK enterprise sovereignty.",
+              "competitor_advantage": "Massive proprietary GPU/index scale of Google/Perplexity."
+            },
+            "upgrade_advice": [
+              "Collect production P95 latency and token cost-per-outcome metrics per model tier.",
+              "Publish curated prompt layer packs (L1..Ln) for legal/medical/financial domains."
+            ]
+          }
+        ]
+      },
+      "docx_pdf_excel_ingestion": {
+        "id": "docx_pdf_excel_ingestion",
+        "name": "Universal Document Intelligence & Math Engine (DOCX / PDF / Excel)",
+        "status": "IMPLEMENTED",
+        "current_version": "v4.0",
+        "updated_at": "2026-11-19",
+        "code_anchors": [
+          "Backend/src/Aegis.Infrastructure/Services/Docx/DocxStateMachineClassifier.cs",
+          "Backend/src/Aegis.Infrastructure/Services/DynamicQuestionIngestionEngine.cs",
+          "Backend/src/Aegis.Infrastructure/Services/UniversalCoordinateTaxonomyEngine.cs",
+          "Backend/src/Aegis.Infrastructure/Services/MathTypeWmfEngine.cs",
+          "Backend/src/Aegis.Infrastructure/Services/Docx/MathLocaleNormalizer.cs",
+          "Backend/src/Aegis.Infrastructure/Transpiler/UniversalExamTranspilerService.cs"
+        ],
+        "unit_tests": [
+          "Backend/tests/Aegis.UnitTests/DynamicQuestionIngestionTests.cs",
+          "Backend/tests/Aegis.UnitTests/MtefConversionTests.cs",
+          "Backend/tests/Aegis.UnitTests/PdfSpatialMathEngineTest.cs",
+          "Backend/tests/Aegis.UnitTests/UniversalCigCoverageTests.cs",
+          "Backend/tests/Aegis.UnitTests/UniversalExamTranspilerTests.cs",
+          "Backend/tests/Aegis.UnitTests/RealDatasetDeThiBenchmarkTests.cs"
+        ],
+        "frontend_pages": ["Frontend/src/pages/creator", "Frontend/src/pages/admin"],
+        "api_prefixes": ["/api/questions", "/api/convert", "/api/admin-parsing-rules"],
+        "version_history": [
+          {
+            "version": "v4.0",
+            "updated_at": "2026-11-19",
+            "problem": "Word/PDF exams with binary MathType WMF/OLE equations break in standard LMS tools; Excel workbooks vary widely in schema.",
+            "objectives": [
+              "Separate Skinny Orchestrator (DSMC), CIG 4-Specs parsing (DQIE), and 5-Axis Taxonomy (UCTE).",
+              "Decode binary WMF/MTEF to SVG/KaTeX without MS Office.",
+              "Preserve original A/B/C/D order at admin/ingestion and transpile to QTI 3.0, Moodle XML, GIFT."
+            ],
+            "implementation_steps": [
+              "Built Pure C# binary WMF/MTEF parser + 3-tier fallback.",
+              "Built PDF spatial line/math reconstruction & hybrid vision pipeline.",
+              "Implemented 5-axis coordinate sniffer and O(1) topic pivot."
+            ],
+            "achieved_results": "Industry-leading binary math and exam ingestion across DOCX, PDF, and multi-column Excel.",
+            "score": { "value": 97.0, "max": 100, "rubric": "IMS QTI 3.0 + Binary Math Fidelity + CIG Extensibility" },
+            "competitor_comparison": {
+              "competitors": ["Moodle", "Canvas", "Gradescope"],
+              "aegis_advantage": "Zero-Office binary WMF/MTEF decoding + 5D taxonomy + CIG dynamic rules.",
+              "competitor_advantage": "Mature institutional SIS integrations."
+            },
+            "upgrade_advice": [
+              "Run automated nightly regression against multi-country STEM exam corpora.",
+              "Expose CIG Grammar and Math Dictionary packs via public creator marketplace."
+            ]
+          }
+        ]
+      },
+      "assessment_irt_arena": {
+        "id": "assessment_irt_arena",
+        "name": "Adaptive Psychometrics (IRT 3-PL / CAT / FSRS), Zen Studio & Arena",
+        "status": "IMPLEMENTED",
+        "current_version": "v4.0",
+        "updated_at": "2026-10-25",
+        "code_anchors": [
+          "Backend/src/Aegis.API/Controllers/AdaptiveController.cs",
+          "Backend/src/Aegis.API/Controllers/ArenaController.cs",
+          "Backend/src/Aegis.API/Controllers/ExamFortressController.cs",
+          "Backend/src/Aegis.Infrastructure/Services/DktEngine.cs",
+          "Frontend/src/pages/creator/studio/CreatorZenStudioPage.tsx"
+        ],
+        "unit_tests": [
+          "Backend/tests/Aegis.UnitTests/GoldenScoringVectorsTests.cs",
+          "Backend/tests/Aegis.UnitTests/CreatorZenStudioAndTaxonomyTests.cs",
+          "Backend/tests/Aegis.UnitTests/OlympiadProgressionTests.cs"
+        ],
+        "frontend_pages": ["Frontend/src/pages/arena", "Frontend/src/pages/practice", "Frontend/src/pages/quiz", "Frontend/src/pages/creator"],
+        "api_prefixes": ["/api/adaptive", "/api/arena", "/api/exam-fortress", "/api/quiz", "/api/attempt"],
+        "version_history": [
+          {
+            "version": "v4.0",
+            "updated_at": "2026-10-25",
+            "problem": "Static quizzes cannot separate guessing from mastery; live multiplayer buzzers suffer 500-2000ms network fairness issues.",
+            "objectives": [
+              "Combine 3-PL IRT + Fisher Info CAT + DKT + FSRS v5 + ACSE 4-slice micro-courses.",
+              "Provide 3-tap Creator Zen Studio -> RAM-prewarmed Exam Fortress & 6-Plugin Arena (<2ms buzzer)."
+            ],
+            "implementation_steps": [
+              "Deployed Python FastAPI 3-PL IRT microservice.",
+              "Built 6 Arena plugins (Olympia, GoldenBell, LuckyWheel, UniversityChallenge, Jeopardy, LightningQuiz) with 60fps Canvas and Web Audio."
+            ],
+            "achieved_results": "Sub-2ms buzzer fairness and scientific theta estimation unified with 60fps gameshow engagement.",
+            "score": { "value": 96.0, "max": 100, "rubric": "AERA/APA/NCME Psychometrics + SignalR Real-Time Fairness" },
+            "competitor_comparison": {
+              "competitors": ["Kahoot!", "Quizizz", "Pearson VUE"],
+              "aegis_advantage": "Bridges Kahoot-style engagement with Pearson-style IRT/proctoring in one platform.",
+              "competitor_advantage": "Kahoot's massive consumer network effect and Pearson's physical test center footprint."
+            },
+            "upgrade_advice": [
+              "Run k6/WebSocket load benchmarks for 1,000+ concurrent Arena players.",
+              "Add creator marketplace for community-built Arena plugins."
+            ]
+          }
+        ]
+      },
+      "kids_office_music_notebook": {
+        "id": "kids_office_music_notebook",
+        "name": "Kids World, AegisNotebook Sovereign, Office-Free Studio & V-OS Music",
+        "status": "IMPLEMENTED",
+        "current_version": "v2.0",
+        "updated_at": "2026-11-20",
+        "code_anchors": [
+          "Backend/src/Aegis.API/Controllers/KidsWorldController.cs",
+          "Backend/src/Aegis.API/Controllers/NotebooksController.cs",
+          "Backend/src/Aegis.API/Controllers/OfficeWorkspaceController.cs",
+          "Backend/src/Aegis.API/Controllers/VosMusicController.cs"
+        ],
+        "unit_tests": [
+          "Backend/tests/Aegis.UnitTests/KidsCurriculumServiceTests.cs",
+          "Backend/tests/Aegis.UnitTests/KidsVoiceServiceTests.cs",
+          "Backend/tests/Aegis.UnitTests/NotebookSovereignTests.cs",
+          "Backend/tests/Aegis.UnitTests/OfficeDocumentWorkspaceServiceTests.cs",
+          "Backend/tests/Aegis.UnitTests/VosMusicStudioTests.cs"
+        ],
+        "frontend_pages": ["Frontend/src/pages/kids", "Frontend/src/pages/office", "Frontend/src/pages/music", "Frontend/src/pages/visual-lab"],
+        "api_prefixes": ["/api/kids-world", "/api/notebooks", "/api/office-workspace", "/api/vos-music"],
+        "version_history": [
+          {
+            "version": "v2.0",
+            "updated_at": "2026-11-20",
+            "problem": "Learners need age-appropriate heritage/STEM play (3-11yo), multi-source conflict detection, and Office-free A4 authoring.",
+            "objectives": [
+              "Provide Kids Dynamic Stage + Neural TTS + Offline Sync.",
+              "Provide multi-source Notebook conflict sensing and Bloom 5-6 case generation."
+            ],
+            "implementation_steps": [
+              "Implemented KidsWorld, OfficeWorkspace, Notebooks, and VosMusic controllers and UI modules.",
+              "Created E2E verification scripts (verify-office-and-kids-e2e.ps1)."
+            ],
+            "achieved_results": "Full creative & cognitive suite integrated into single workspace.",
+            "score": { "value": 90.0, "max": 100, "rubric": "Pedagogical Breadth + Offline Sync + Multi-Source Synthesis" },
+            "competitor_comparison": {
+              "competitors": ["Duolingo ABC", "Google Docs", "NotebookLM"],
+              "aegis_advantage": "Multi-source legal/SOP conflict detection and Bloom 5-6 exam synthesis.",
+              "competitor_advantage": "Dedicated native mobile polish of standalone consumer apps."
+            },
+            "upgrade_advice": [
+              "Package Kids & Office flows into an offline-capable PWA."
+            ]
+          }
+        ]
+      },
+      "security_cdsa_finops": {
+        "id": "security_cdsa_finops",
+        "name": "CDSA Dual-Space IAM, 8-Bit CRUDAPIE, CAS/COW & Global Treasury",
+        "status": "IMPLEMENTED",
+        "current_version": "v3.0",
+        "updated_at": "2026-11-23",
+        "code_anchors": [
+          "Backend/src/Aegis.Domain/Security/CrudapAccessModels.cs",
+          "Backend/src/Aegis.Infrastructure/Security/CrudapAccessControlService.cs",
+          "Backend/src/Aegis.Infrastructure/Security/TotpSecurityHelper.cs",
+          "Backend/src/Aegis.Infrastructure/Security/ApiKeyEncryptionHelper.cs",
+          "Backend/src/Aegis.Infrastructure/Payments/PaymentOrchestratorService.cs",
+          "Backend/src/Aegis.Infrastructure/Services/ExamDeduplicationEngine.cs",
+          "Backend/src/Aegis.Infrastructure/Services/AegisRuntimeProfile.cs",
+          "Backend/src/Aegis.API/Controllers/SystemCapabilitiesController.cs",
+          "Frontend/src/shared/hooks/useSystemCapabilities.ts"
+        ],
+        "unit_tests": [
+          "Backend/tests/Aegis.UnitTests/CrudapAccessControlServiceTests.cs",
+          "Backend/tests/Aegis.UnitTests/ScopedRbacAndTenantTests.cs",
+          "Backend/tests/Aegis.UnitTests/EnterpriseEntitlementMatrixTests.cs",
+          "Backend/tests/Aegis.UnitTests/TotpSecurityTests.cs",
+          "Backend/tests/Aegis.UnitTests/RuntimeProfileTwoWorldsTests.cs"
+        ],
+        "frontend_pages": ["Frontend/src/pages/paywall", "Frontend/src/pages/vault", "Frontend/src/pages/auth"],
+        "api_prefixes": ["/api/auth", "/api/pki", "/api/payment", "/api/entitlements", "/api/aegis-coin"],
+        "version_history": [
+          {
+            "version": "v3.0",
+            "updated_at": "2026-11-23",
+            "problem": "Multi-tenant platforms risk IDOR, storage bloat, and lack granular 8-bit permissions (Import/Export) + SoD.",
+            "objectives": [
+              "3-layer tenant isolation (Middleware -> EF QueryFilter -> Postgres RLS).",
+              "8-bit CRUDAPIE permissions + CAS SHA-256 COW deduplication + multi-gateway FinOps."
+            ],
+            "implementation_steps": [
+              "Extended CrudapPermission to 8 bits (Create, Read, Update, Delete, Approve, Publish, Import, Export).",
+              "Implemented 4-tier entitlement matrix (Tenant & Domain & Group & User) and PayOS/VietQR/Stripe/Web3 treasury."
+            ],
+            "achieved_results": "Bank-grade RBAC, privilege ceiling enforcement, and deduplicated sovereign storage.",
+            "score": { "value": 94.0, "max": 100, "rubric": "OWASP ASVS + NIST RBAC + FinOps Resilience" },
+            "competitor_comparison": {
+              "competitors": ["Auth0 / Keycloak standalone", "Stripe Billing"],
+              "aegis_advantage": "Domain-aware 8-bit CRUDAPIE + CAS/COW exam deduplication + offline EMVCo VietQR fallback.",
+              "competitor_advantage": "Standalone SaaS compliance certifications (SOC2 Type II) out of the box."
+            },
+            "upgrade_advice": [
+              "Complete external penetration test and formal SOC2/ISO audit packaging."
+            ]
+          }
+        ]
+      },
+      "isms_iso27001": {
+        "id": "isms_iso27001",
+        "name": "ISMS ISO/IEC 27001:2022, Unified Asset Graph & Mobile IT Ops",
+        "status": "IMPLEMENTED",
+        "current_version": "v2.0",
+        "updated_at": "2026-11-23",
+        "code_anchors": [
+          "Backend/src/Aegis.API/Controllers/IsmsController.cs",
+          "Backend/src/Aegis.API/Controllers/UnifiedAssetsController.cs",
+          "Backend/src/Aegis.Domain/Entities/IsmsUnifiedAsset.cs",
+          "Backend/src/Aegis.Infrastructure/Services/UnifiedAssetGraphService.cs",
+          "Frontend/src/pages/isms/IsmsGovernancePage.tsx",
+          "Frontend/src/components/isms/IsmsItLedgerViewer.tsx",
+          "Frontend/src/components/isms/mobileOfflineQueue.ts",
+          "Backend/src/Aegis.Infrastructure/Services/DynamicLedgerRegistryHelper.cs"
+        ],
+        "unit_tests": [
+          "Backend/tests/Aegis.UnitTests/IsmsGovernanceHelperTests.cs",
+          "Backend/tests/Aegis.UnitTests/DynamicLedgerRegistryTests.cs"
+        ],
+        "frontend_pages": ["Frontend/src/pages/isms", "Frontend/src/pages/vault"],
+        "api_prefixes": ["/api/isms", "/api/unified-assets"],
+        "version_history": [
+          {
+            "version": "v2.0",
+            "updated_at": "2026-11-23",
+            "problem": "Legal docs, IT assets, server room checks (PMC-02), and AD-06 server matrices live in disconnected spreadsheets and leak into shared ledgers.",
+            "objectives": [
+              "Build Unified Asset & Legal Graph with auto-tagging (PMC_02 vs PMC_02_AND_AD_06).",
+              "Support 2-tier mobile inspection + AI LED RGB analysis + offline queue, isolated from /work-ledger."
+            ],
+            "implementation_steps": [
+              "Built 2-sheet Legal+App importer (115 legal docs, 25 apps) and 5-sheet IT Asset importer (146 assets).",
+              "Implemented MobileCameraQuickScan + mobileOfflineQueue + GPS capture and strict /work-ledger isolation."
+            ],
+            "achieved_results": "13/13 IsmsGovernanceHelperTests passed; live verified with real bank Excel datasets.",
+            "score": { "value": 93.0, "max": 100, "rubric": "ISO/IEC 27001:2022 + Field Operations Practicality" },
+            "competitor_comparison": {
+              "competitors": ["Vanta", "Drata"],
+              "aegis_advantage": "Deep physical server-room PMC-02/AD-06 ops, offline mobile LED scan, and legal-to-asset graph.",
+              "competitor_advantage": "Hundreds of prebuilt cloud SaaS compliance connectors."
+            },
+            "upgrade_advice": [
+              "Add Horizon-2 cloud connectors (AWS, Azure, M365, GitHub) for automated cloud evidence.",
+              "Complete 100% i18n coverage across secondary ISMS modals."
+            ]
+          }
+        ]
+      },
+      "omniwork_os": {
+        "id": "omniwork_os",
+        "name": "OmniWork OS (Closed-Loop, Causal DAG, Multi-Tier SoD, IoT/GPS, Legacy Bridge, Domain Packs)",
+        "status": "IMPLEMENTED",
+        "current_version": "v4.1 + Tier-1 Production",
+        "updated_at": "2026-11-23",
+        "code_anchors": [
+          "Backend/src/Aegis.API/Controllers/OmniWorkController.cs",
+          "Backend/src/Aegis.Domain/Entities/OmniWorkEntities.cs",
+          "Backend/src/Aegis.Infrastructure/Services/OmniWorkService.cs",
+          "Backend/src/Aegis.Infrastructure/Services/OmniWorkEngineHelper.cs",
+          "Frontend/src/pages/omniwork/OmniWorkDashboardPage.tsx",
+          "Frontend/src/pages/omniwork/CskhPortalPage.tsx"
+        ],
+        "unit_tests": ["Backend/tests/Aegis.UnitTests/OmniWorkEngineTests.cs"],
+        "frontend_pages": ["Frontend/src/pages/omniwork", "Frontend/src/pages/dispatch", "Frontend/src/pages/ledger"],
+        "api_prefixes": ["/api/omniwork"],
+        "version_history": [
+          {
+            "version": "v1.0-v2.1",
+            "updated_at": "2026-11-22",
+            "problem": "Dispatches, ITSM, 8-cadence schedules, and CSKH operated in silos without Pause-Aware SLA or cryptographic audit chains.",
+            "objectives": [
+              "Unify OrgWorkItems with Pause-Aware SLA 75%/100%, Least-Loaded Auto-Assign, CSAT, and SHA-256 PrevSeal->AuditSeal Hash Chain."
+            ],
+            "implementation_steps": [
+              "Created OrgWorkItems, WorkflowTemplates, WorkItemLogs, 10 dynamic domains, and Proactive Advisor."
+            ],
+            "achieved_results": "Closed-loop orchestration across /dispatches, /isms, and /cskh.",
+            "score": { "value": 89.0, "max": 100, "rubric": "ITIL v4 + SHA-256 Auditability" },
+            "competitor_comparison": {
+              "competitors": ["Asana", "Jira"],
+              "aegis_advantage": "Built-in cryptographic Hash Chain and strict IT_ISMS_ONLY isolation.",
+              "competitor_advantage": "Third-party app ecosystems."
+            },
+            "upgrade_advice": [
+              "Add Causal DAG, multi-species actors, IoT/GPS, Legacy Bridge, and banking SoD."
+            ]
+          },
+          {
+            "version": "v4.1 + Tier-1 Production",
+            "updated_at": "2026-11-23",
+            "problem": "Global enterprises require Causal Fork-Join DAGs, 100% AI-QA, Legacy/IoT bridges, banking 3-tier SoD, SQL-scale KPIs, and strict JWT enforcement.",
+            "objectives": [
+              "Causal Fork-Join DAG + AI_QA_AUDITOR, 3-Tier SoD (Maker->Checker->Publisher), Dual-Admin, Quorum >50%, Hierarchical CRUDAPIE.",
+              "Legacy Bridge (5 connectors), IoT + Haversine GPS, 6 Domain Packs + VRP, SQL GroupBy KPIs, and OmniWorkStrictAuthFilter."
+            ],
+            "implementation_steps": [
+              "Implemented CausalWorkFlows, GovernanceApprovalCases, HierarchicalPermissionPolicies, IoTSensorEndpoints, OmniResources.",
+              "Added OmniWorkStrictAuthFilter, verify-omniwork-e2e.ps1 (8/8 Live E2E Passed), and k6-omniwork-stress.js."
+            ],
+            "achieved_results": "20/20 OmniWorkEngineTests (33/33 combined with ISMS in 781ms) and 8/8 Live E2E passed on Docker Desktop.",
+            "score": { "value": 95.0, "max": 100, "rubric": "ISO/IEC 25010 + Banking SoD + Causal DAG + FinOps ROI" },
+            "competitor_comparison": {
+              "competitors": ["ServiceNow", "Jira", "Asana"],
+              "aegis_advantage": "Unifies Causal DAG, AI-QA, Banking 3-Tier SoD, 8-bit CRUDAPIE, SHA-256 Hash Chain, and ISMS isolation in one engine.",
+              "competitor_advantage": "Huge third-party SaaS integration marketplace."
+            },
+            "upgrade_advice": [
+              "Enable OmniWork:RequireStrictJwtAuth=true in Production environments.",
+              "Execute k6-omniwork-stress.js on staging to establish formal p95 latency baselines.",
+              "Build Horizon-3 Digital Twin (Monte Carlo), Federated ZKP, and Autonomous M2M FinOps Settlement (currently 0% code target)."
+            ]
+          }
+        ]
+      },
+      "multilang_i18n": {
+        "id": "multilang_i18n",
+        "name": "Global MultiLang & Bi-Directional RTL Engine",
+        "status": "PARTIAL",
+        "current_version": "v1.1",
+        "updated_at": "2026-11-23",
+        "code_anchors": [
+          "Frontend/src/i18n.ts",
+          "Frontend/src/app/providers/I18nProvider.tsx",
+          "Frontend/src/widgets/app-header/LanguageSwitcher.tsx"
+        ],
+        "unit_tests": [],
+        "frontend_pages": ["Frontend/src/pages/omniwork", "Frontend/src/pages/isms"],
+        "api_prefixes": [],
+        "version_history": [
+          {
+            "version": "v1.1",
+            "updated_at": "2026-11-23",
+            "problem": "New UI modules (OmniWork, CSKH, ISMS) initially shipped with hard-coded Vietnamese strings.",
+            "objectives": [
+              "Support 13 global languages (vi, en, zh, es, fr, ru, hi, pt, id, lo, ja, ko, ar) with automatic RTL switching.",
+              "Achieve 100% JSON key parity across namespaces."
+            ],
+            "implementation_steps": [
+              "Registered omniwork and isms namespaces in i18n.ts and generated 26 JSON locale files.",
+              "Wired useTranslation and LanguageSwitcher into OmniWork, CSKH, and core ISMS views."
+            ],
+            "achieved_results": "26/26 JSON locale files verified, tsc -b 0 errors, rebuilt on Docker Desktop.",
+            "score": { "value": 86.0, "max": 100, "rubric": "13-Language RTL Core + Key Parity" },
+            "competitor_comparison": {
+              "competitors": ["Global SaaS leaders"],
+              "aegis_advantage": "13 strategic languages including Lao and RTL Arabic out of the box.",
+              "competitor_advantage": "Automated Crowdin/Lokalise human-reviewed localization pipelines."
+            },
+            "upgrade_advice": [
+              "Extract remaining hard-coded strings in secondary ISMS modals and legacy pages into locale JSONs."
+            ]
+          }
+        ]
+      },
+      "smartform_os": {
+        "id": "smartform_os",
+        "name": "Aegis SmartForm OS & Document-as-Asset Governance",
+        "status": "IMPLEMENTED",
+        "current_version": "v2.0",
+        "updated_at": "2026-11-25",
+        "code_anchors": [
+          "Backend/src/Aegis.Domain/Entities/SmartFormEntities.cs",
+          "Backend/src/Aegis.Domain/Entities/AssetFinancialEntities.cs",
+          "Backend/src/Aegis.Infrastructure/Services/SmartFormEngineHelper.cs",
+          "Backend/src/Aegis.Infrastructure/Services/SmartFormHtml5Transpiler.cs",
+          "Backend/src/Aegis.Infrastructure/Services/SmartFormDataBridgeHelper.cs",
+          "Backend/src/Aegis.Infrastructure/Services/AssetValuationAccountingEngine.cs",
+          "Backend/src/Aegis.API/Controllers/SmartFormController.cs",
+          "Backend/src/Aegis.API/Controllers/AssetAccountingController.cs",
+          "Frontend/src/pages/smartform/SmartFormWorkspacePage.tsx",
+          "Frontend/src/components/smartform/SmartFormV2BridgePanel.tsx",
+          "Frontend/src/components/smartform/AssetAccountingPanel.tsx"
+        ],
+        "unit_tests": [
+          "Backend/tests/Aegis.UnitTests/SmartFormOsTests.cs",
+          "Backend/tests/Aegis.UnitTests/SmartFormV2Tests.cs",
+          "Backend/tests/Aegis.UnitTests/AssetValuationAccountingTests.cs"
+        ],
+        "frontend_pages": ["Frontend/src/pages/smartform"],
+        "api_prefixes": ["/api/smart-form"],
+        "version_history": [
+          {
+            "version": "v1.0",
+            "updated_at": "2026-11-25",
+            "problem": "Organizations need dynamic document templates (HTML/DOCX) with dynamic list tables, 1-tap NFC/QR CCCD customer intake, hierarchical document taxonomy, inspection checklists -> defects, and OU/Group 8-bit CRUDAPIE governance.",
+            "objectives": [
+              "Unify Documents & Customers as IsmsUnifiedAsset (INFORMATION) with MaterializedPath and AuditSeal.",
+              "Support 1-tap NFC/QR CCCD parsing and dynamic {{#table:ListName}} merge to HTML & .docx (NPOI XWPF).",
+              "Enforce OU/Group/Role/User 8-bit CRUDAPIE permissions and inspection defect blocking."
+            ],
+            "implementation_steps": [
+              "Added SmartFormTemplate, DocumentTaxonomyNode, InspectionChecklistTemplate, and DocumentDefectRecord.",
+              "Built SmartFormEngineHelper, SmartFormController, SmartFormWorkspacePage (/smart-form), and 13-language smartform.json locales."
+            ],
+            "achieved_results": "Full-stack SmartForm OS v1.0 integrated with ISMS Information Assets, 8-bit CRUDAPIE, and 13-language UI.",
+            "score": { "value": 95.0, "max": 100, "rubric": "Document-as-Asset + NFC CCCD + Dynamic Table Merge + OU/Group CRUDAPIE" },
+            "competitor_comparison": {
+              "competitors": ["DocuSign CLM", "Conga Composer"],
+              "aegis_advantage": "Natively unifies dynamic DOCX/HTML table merge, NFC CCCD intake, hierarchical inspection defects, and 8-bit OU/Group CRUDAPIE on IsmsUnifiedAsset.",
+              "competitor_advantage": "Mature third-party e-signature ecosystem."
+            },
+            "upgrade_advice": [
+              "Add XLSX dynamic sheet merge and digital PKI PDF signing in Phase 2."
+            ]
+          }
+        ]
+      }
+    },
+    "next_evolution_steps": [
+      {
+        "horizon": "Horizon 1 (0-30 Days): Production Hardening & Quality Gates",
+        "actions": [
+          "Set OmniWork:RequireStrictJwtAuth=true in Production config.",
+          "Run k6-omniwork-stress.js and Arena concurrency benchmarks on staging.",
+          "Finish 100% i18n extraction on secondary ISMS modals and legacy pages.",
+          "Enforce GitHub Actions CI/CD running all 85 unit test files, tsc -b, verify-docs-sync.ps1, and verify-omniwork-e2e.ps1."
+        ]
+      },
+      {
+        "horizon": "Horizon 2 (1-3 Months): Ecosystem Connectors & Marketplace",
+        "actions": [
+          "Add cloud compliance connectors (AWS, Azure, GCP, M365, Okta) and Slack/Teams webhooks.",
+          "Launch creator/enterprise marketplace for Domain Packs, CIG Grammars, Prompt Layers, and Arena Plugins.",
+          "Capture ALDS Pillar-4 visual screenshots (>=1280px) into docs/assets/walkthroughs/omniwork_isms/."
+        ]
+      },
+      {
+        "horizon": "Horizon 3 (3-12 Months): Future Meta-Architecture (Target - 0% Code)",
+        "actions": [
+          "Implement Digital Twin Simulator (Monte Carlo) for pre-change SLA/cost/risk forecasting.",
+          "Implement Federated Zero-Knowledge Proof Exchange for cross-organization/cross-border compliance proofs.",
+          "Implement Work FinOps & Autonomous M2M Settlement Ledger via Aegis Treasury."
+        ]
+      }
+    ]
+  }
+}

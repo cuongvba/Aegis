@@ -7,7 +7,7 @@
 
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, Trophy, Gamepad2, Zap, Sparkles } from 'lucide-react';
+import { BookOpen, Trophy, Gamepad2, Zap, Sparkles, FileText } from 'lucide-react';
 
 interface NavItem {
   name:  string;
@@ -26,6 +26,7 @@ export function useNavItems(): NavItem[] {
     { name: t('nav.practice', 'Luyện thi'),  path: '/practice',    icon: <Gamepad2 className="w-4 h-4 text-indigo-400" aria-hidden="true" /> },
     { name: t('nav.arena', 'Đấu trường'),    path: '/arena',       icon: <Zap      className="w-4 h-4 text-amber-400" aria-hidden="true" /> },
     { name: t('nav.missionHub', 'Sứ mệnh'),  path: '/mission-hub', icon: <Sparkles className="w-4 h-4 text-emerald-400" aria-hidden="true" /> },
+    { name: t('nav.freeOffice', 'Free Office'), path: '/office-studio', icon: <FileText className="w-4 h-4 text-sky-400" aria-hidden="true" /> },
     { name: t('nav.leaderboard', 'Bảng vàng'), path: '/leaderboard', icon: <Trophy className="w-4 h-4 text-yellow-400" aria-hidden="true" /> },
   ];
 }

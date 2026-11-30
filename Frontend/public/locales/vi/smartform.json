@@ -1,0 +1,23 @@
+{
+  "title": "Aegis SmartForm OS — Biểu Mẫu Động, NFC CCCD & Cây Hồ Sơ Tài Sản",
+  "subtitle": "DOCX/HTML Dynamic Tables · Quét NFC/QR CCCD 1-Chạm · Biểu Kiểm Tra & Lỗi · Phân Quyền OU/Group CRUDAPIE",
+  "seedBtn": "Nạp Chuẩn Cây 7 Tầng & Mẫu",
+  "nfcTitle": "1. Quét NFC / QR CCCD Khách Hàng (1-Chạm)",
+  "nfcBtn": "Giải Mã & Lưu Tài Sản KH",
+  "tableTitle": "2. Bảng Dữ Liệu Động Theo Danh Sách",
+  "addRowBtn": "+ Thêm Dòng",
+  "previewBtn": "Xem Trước HTML",
+  "downloadDocxBtn": "Tải File .DOCX",
+  "saveDocBtn": "Lưu Thành Tài Sản Thông Tin",
+  "taxonomyTitle": "3. Cây Danh Mục Hồ Sơ Linh Động",
+  "inspectBtn": "Chấm Biểu Kiểm Tra",
+  "ouGroupTitle": "4. Kiểm Thử Phân Quyền CRUDAPIE Theo OU / Group",
+  "v2Title": "SmartForm v2.0 — Chuẩn HTML5 IR ([Biến#Hàm]) & Cầu nối CSV/XLSX",
+  "exportXlsxBtn": "Xuất Excel (.xlsx) có =SUM()",
+  "transpileBtn": "Biên dịch HTML5 IR & Merge",
+  "ingestCsvBtn": "Nạp CSV vào Kho Tài sản",
+  "accountingTitle": "Định lượng, Định giá Tài sản & Bút toán Kế toán (VAS/IFRS)",
+  "exportJournalBtn": "Xuất CSV Bút toán",
+  "registerAssetBtn": "Ghi tăng & Định khoản",
+  "depreciateBtn": "Khấu hao 1 kỳ"
+}

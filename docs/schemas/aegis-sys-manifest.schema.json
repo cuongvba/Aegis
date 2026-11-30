@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aegisglobal.internal/schemas/aegis-sys-manifest.schema.json",
+  "title": "AegisSys Machine-Readable Architecture & Evolution Manifest Schema",
+  "type": "object",
+  "required": ["AegisSys"],
+  "properties": {
+    "AegisSys": {
+      "type": "object",
+      "required": [
+        "system_name",
+        "manifest_version",
+        "evaluated_at",
+        "ai_onboarding_protocol",
+        "overview",
+        "architectural_invariants",
+        "inter_subsystem_edges",
+        "evaluation_summary",
+        "subsystems",
+        "next_evolution_steps"
+      ],
+      "properties": {
+        "system_name": { "type": "string" },
+        "manifest_version": { "type": "string" },
+        "evaluated_at": { "type": "string" },
+        "ai_onboarding_protocol": {
+          "type": "object",
+          "required": ["read_order", "extension_contract"]
+        },
+        "architectural_invariants": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "inter_subsystem_edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "contract"]
+          }
+        },
+        "subsystems": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/SubsystemNode" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ScoreNode": {
+      "type": "object",
+      "required": ["value", "max", "rubric"],
+      "properties": {
+        "value": { "type": "number", "minimum": 0, "maximum": 100 },
+        "max": { "type": "number" },
+        "rubric": { "type": "string" }
+      }
+    },
+    "VersionRecord": {
+      "type": "object",
+      "required": [
+        "version",
+        "updated_at",
+        "problem",
+        "objectives",
+        "implementation_steps",
+        "achieved_results",
+        "score",
+        "competitor_comparison",
+        "upgrade_advice"
+      ],
+      "properties": {
+        "version": { "type": "string" },
+        "updated_at": { "type": "string" },
+        "problem": { "type": "string" },
+        "objectives": { "type": "array", "items": { "type": "string" } },
+        "implementation_steps": { "type": "array", "items": { "type": "string" } },
+        "achieved_results": { "type": "string" },
+        "score": { "$ref": "#/$defs/ScoreNode" },
+        "competitor_comparison": { "type": "object" },
+        "upgrade_advice": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "SubsystemNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "status",
+        "current_version",
+        "updated_at",
+        "code_anchors",
+        "unit_tests",
+        "version_history"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "status": { "type": "string", "enum": ["IMPLEMENTED", "PARTIAL", "TARGET"] },
+        "current_version": { "type": "string" },
+        "updated_at": { "type": "string" },
+        "code_anchors": { "type": "array", "items": { "type": "string" } },
+        "unit_tests": { "type": "array", "items": { "type": "string" } },
+        "frontend_pages": { "type": "array", "items": { "type": "string" } },
+        "api_prefixes": { "type": "array", "items": { "type": "string" } },
+        "version_history": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/VersionRecord" }
+        }
+      }
+    }
+  }
+}

@@ -263,11 +263,19 @@ builder.Services.AddSingleton<IOfflineSyncService, Aegis.Infrastructure.Services
 builder.Services.AddSingleton<ILti13Service, Aegis.Infrastructure.Services.Lti13Service>();
 builder.Services.AddHttpClient("LtiAgsClient");
 
+var runtimeProfile = Aegis.Infrastructure.Services.AegisRuntimeProfile.Resolve(builder.Configuration);
+builder.Services.AddSingleton(runtimeProfile);
+Log.Information("[AegisRuntimeProfile] Booting in {WorldProfile} (AEGIS_IMPACT_MODE={ImpactMode}, BackgroundWorkers={EnableWorkers})",
+    runtimeProfile.WorldProfile, runtimeProfile.ImpactMode, !runtimeProfile.IsNanoLite);
+
 // [World-Class Upgrade] Server-authoritative exam timer (học từ quiz-service)
 builder.Services.AddHostedService<ExamTimerService>();
 builder.Services.AddSingleton<Aegis.Application.Interfaces.IAegisBackgroundTaskQueue, Aegis.Infrastructure.Services.AegisBackgroundTaskQueue>();
-builder.Services.AddHostedService<Aegis.Infrastructure.Services.AegisBackgroundTaskWorker>();
-builder.Services.AddHostedService<Aegis.Infrastructure.Services.OmniWorkSlaHostedService>();
+if (!runtimeProfile.IsNanoLite)
+{
+    builder.Services.AddHostedService<Aegis.Infrastructure.Services.AegisBackgroundTaskWorker>();
+    builder.Services.AddHostedService<Aegis.Infrastructure.Services.OmniWorkSlaHostedService>();
+}
 builder.Services.AddScoped<Aegis.Application.Interfaces.IVosMusicService, Aegis.Infrastructure.Services.VosMusicService>();
 builder.Services.AddScoped<Aegis.Application.Interfaces.IImageOcrService, Aegis.Infrastructure.Services.ImageOcrService>();
 

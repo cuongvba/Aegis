@@ -296,3 +296,126 @@ erDiagram
 3. **`idx_tenant_domain_configs_unique`**: `(tenant_id, domain_code) UNIQUE` đảm bảo mỗi tenant chỉ có 1 bản ghi trạng thái cho mỗi ngành.
 4. **`idx_tenant_coordinate_presets`**: `(tenant_id, domain_code, coordinate_type)` nạp nhanh bộ từ điển cho AI Cognitive Banner Sniffer.
 5. **Global Query Filter**: Tự động chèn `WHERE (tenant_id = @current_tenant_id OR tenant_id = '00000000-0000-0000-0000-000000000000')` vào mọi truy vấn EF Core, cách ly dữ liệu tuyệt đối giữa các ngân hàng/trường học.
+
+---
+
+## 3. Thực Thể Mở Rộng `ISMS` & `OmniWork OS` (PostgreSQL `jsonb` + Auto-Heal DDL)
+
+Các bảng dưới đây được khởi tạo tự động không gián đoạn qua [`DatabasePatcher.cs`](file:///d:/Cuong/DuAn/mybank/AegisGlobal/Backend/src/Aegis.Infrastructure/Services/DatabasePatcher.cs):
+
+```mermaid
+erDiagram
+    ISMS_UNIFIED_ASSETS {
+        uuid id PK
+        uuid tenant_id FK
+        string asset_code
+        string asset_kind "ORG | LEGAL_DOC | SYSTEM | PHYSICAL | DATA"
+        string monitoring_profile "NONE | PMC_02 | PMC_02_AND_AD_06"
+        jsonb attributes_json
+        string audit_seal
+    }
+    ORG_WORK_ITEMS {
+        uuid id PK
+        uuid tenant_id FK
+        string item_code
+        string source_origin "DISPATCH | ITSM | SCHEDULED | CSKH | M2M | IOT"
+        string visibility_scope "TENANT_SHARED | IT_ISMS_ONLY | PARTNER_SHARED_MASKED"
+        string status "OPEN | IN_PROGRESS | BLOCKED | RESOLVED | CLOSED"
+        string sla_state "ON_TRACK | WARNING_75 | BREACHED_100 | PAUSED | MET"
+        jsonb checklist_state_json
+        int csat_score
+    }
+    CAUSAL_WORK_FLOWS {
+        uuid id PK
+        string flow_code
+        float critical_path_hours
+        float sequential_sum_hours
+        float outcome_score
+        jsonb nodes_json
+    }
+    GOVERNANCE_APPROVAL_CASES {
+        uuid id PK
+        string case_code
+        string approval_mode "MAKER_CHECKER_PUBLISHER | DUAL_ADMIN | WEIGHTED_QUORUM | COUNCIL_UNANIMOUS"
+        string current_stage
+        jsonb votes_json
+    }
+    HIERARCHICAL_PERMISSION_POLICIES {
+        uuid id PK
+        string policy_code
+        string target_scope "DOMAIN | WORK_TYPE | LEDGER_KIND"
+        string parent_policy_code
+        jsonb role_crudapie_map_json "8-bit CRUDAPIE"
+    }
+    SMART_FORM_TEMPLATES {
+        uuid id PK
+        string template_code UK
+        string doc_sub_type "PROFILE | CONTRACT | SUB_CONTRACT | VOUCHER | REPORT"
+        string output_format "HTML | DOCX | XLSX"
+        text body_template "Mustache + {{#table:ListName}}"
+        string default_policy_code
+    }
+    DOCUMENT_TAXONOMY_NODES {
+        uuid id PK
+        string node_code UK
+        string display_name
+        string parent_node_code
+        string default_policy_code
+        string default_inspection_code
+        int display_order
+    }
+    INSPECTION_CHECKLIST_TEMPLATES {
+        uuid id PK
+        string checklist_code UK
+        string doc_sub_type
+        jsonb criteria_json
+    }
+    DOCUMENT_DEFECT_RECORDS {
+        uuid id PK
+        uuid asset_id FK
+        string checklist_code
+        string criterion_key
+        string severity "CRITICAL | MAJOR | MINOR"
+        string status "OPEN | FIXED | WAIVED"
+    }
+    VARIABLE_ALIAS_MAPPINGS {
+        uuid id PK
+        string alias_name
+        string canonical_key
+        string default_pipes
+        string source_domain "ORG | PARTNER | CUSTOMER | STAFF | TABLE"
+    }
+    DATA_MAPPING_PROFILES {
+        uuid id PK
+        string profile_code UK
+        string target_mode "ASSET_UPSERT | DYNAMIC_TABLE | BOTH"
+        string header_signature_hash
+        jsonb column_mappings_json
+    }
+    ASSET_FINANCIAL_PROFILES {
+        uuid id PK
+        uuid asset_id FK
+        string asset_code UK
+        string unit_of_measure
+        decimal quantity
+        decimal original_cost
+        decimal accumulated_depreciation
+        decimal net_book_value
+        decimal fair_market_value
+        string depreciation_method "STRAIGHT_LINE | DECLINING_BALANCE | UNITS_OF_PRODUCTION | NO_DEPRECIATION"
+        string gl_asset_account
+        string cost_center_code
+    }
+    ACCOUNTING_JOURNAL_ENTRIES {
+        uuid id PK
+        string journal_code
+        string event_type "ASSET_ACQUIRED | MONTHLY_DEPRECIATION | ASSET_DISPOSAL"
+        string asset_code
+        string debit_account
+        string credit_account
+        decimal amount
+        string audit_seal
+    }
+```
+
+* Chi tiết đầy đủ về quan hệ, chỉ mục và cơ chế vận hành xem tại [`AEGIS_ISMS_AND_OMNIWORK_SYSTEM_DOSSIER.md`](file:///d:/Cuong/DuAn/mybank/AegisGlobal/docs/architecture/AEGIS_ISMS_AND_OMNIWORK_SYSTEM_DOSSIER.md).

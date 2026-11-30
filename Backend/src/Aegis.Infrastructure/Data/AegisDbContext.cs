@@ -34,6 +34,17 @@ namespace Aegis.Infrastructure.Data
         public DbSet<IsmsUnifiedAsset> IsmsAssets { get; set; } = null!;
         public DbSet<IsmsAssetRelation> IsmsAssetRelations { get; set; } = null!;
         public DbSet<AssetAttributeSchema> AssetAttributeSchemas { get; set; } = null!;
+        public DbSet<DynamicLedgerTemplate> DynamicLedgerTemplates { get; set; } = null!;
+
+        // ── Aegis SmartForm OS (Dynamic Templates, Taxonomy & Inspection) ───────
+        public DbSet<SmartFormTemplate> SmartFormTemplates { get; set; } = null!;
+        public DbSet<DocumentTaxonomyNode> DocumentTaxonomyNodes { get; set; } = null!;
+        public DbSet<InspectionChecklistTemplate> InspectionChecklistTemplates { get; set; } = null!;
+        public DbSet<DocumentDefectRecord> DocumentDefectRecords { get; set; } = null!;
+        public DbSet<VariableAliasMapping> VariableAliasMappings { get; set; } = null!;
+        public DbSet<DataMappingProfile> DataMappingProfiles { get; set; } = null!;
+        public DbSet<AssetFinancialProfile> AssetFinancialProfiles { get; set; } = null!;
+        public DbSet<AccountingJournalEntry> AccountingJournalEntries { get; set; } = null!;
 
         // ── OmniWork OS (Unified Enterprise Work, SLA & CSKH) ──────────────────
         public DbSet<OrgWorkItem> OrgWorkItems { get; set; } = null!;
@@ -221,6 +232,68 @@ namespace Aegis.Infrastructure.Data
                 entity.ToTable("AssetAttributeSchemas");
                 entity.Property(e => e.OptionsJson).HasColumnType("jsonb");
                 entity.HasQueryFilter(s => IsTenantFilterBypassed || s.TenantId == Guid.Empty || s.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<DynamicLedgerTemplate>(entity =>
+            {
+                entity.ToTable("DynamicLedgerTemplates");
+                entity.Property(e => e.ColumnsJson).HasColumnType("jsonb");
+                entity.Property(e => e.SampleRowsJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(t => IsTenantFilterBypassed || t.TenantId == Guid.Empty || t.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<SmartFormTemplate>(entity =>
+            {
+                entity.ToTable("SmartFormTemplates");
+                entity.Property(e => e.BindingSchemaJson).HasColumnType("jsonb");
+                entity.Property(e => e.DynamicTablesJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(t => IsTenantFilterBypassed || t.TenantId == Guid.Empty || t.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<DocumentTaxonomyNode>(entity =>
+            {
+                entity.ToTable("DocumentTaxonomyNodes");
+                entity.Property(e => e.AllowedChildCodesJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(n => IsTenantFilterBypassed || n.TenantId == Guid.Empty || n.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<InspectionChecklistTemplate>(entity =>
+            {
+                entity.ToTable("InspectionChecklistTemplates");
+                entity.Property(e => e.CriteriaJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(c => IsTenantFilterBypassed || c.TenantId == Guid.Empty || c.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<DocumentDefectRecord>(entity =>
+            {
+                entity.ToTable("DocumentDefectRecords");
+                entity.HasQueryFilter(d => IsTenantFilterBypassed || d.TenantId == Guid.Empty || d.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<VariableAliasMapping>(entity =>
+            {
+                entity.ToTable("VariableAliasMappings");
+                entity.HasQueryFilter(v => IsTenantFilterBypassed || v.TenantId == Guid.Empty || v.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<DataMappingProfile>(entity =>
+            {
+                entity.ToTable("DataMappingProfiles");
+                entity.Property(e => e.ColumnMappingsJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(p => IsTenantFilterBypassed || p.TenantId == Guid.Empty || p.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<AssetFinancialProfile>(entity =>
+            {
+                entity.ToTable("AssetFinancialProfiles");
+                entity.Property(e => e.UnitConversionJson).HasColumnType("jsonb");
+                entity.HasQueryFilter(p => IsTenantFilterBypassed || p.TenantId == Guid.Empty || p.TenantId == CurrentTenantId);
+            });
+
+            modelBuilder.Entity<AccountingJournalEntry>(entity =>
+            {
+                entity.ToTable("AccountingJournalEntries");
+                entity.HasQueryFilter(j => IsTenantFilterBypassed || j.TenantId == Guid.Empty || j.TenantId == CurrentTenantId);
             });
 
             modelBuilder.Entity<OrgWorkItem>(entity =>

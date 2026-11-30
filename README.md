@@ -1,141 +1,56 @@
-# 🌐 AEGIS GLOBAL — COGNITIVE INFRASTRUCTURE & VERIFICATION STANDARD
-### Nền Tảng Hạ Tầng Nhận Thức & Chuẩn Mực Kiểm Chứng Tri Thức Toàn Cầu
+# 🌐 AEGIS GLOBAL — COGNITIVE INFRASTRUCTURE & SOVEREIGN WORK OS
+### *The Cognitive Intelligence, Assessment & Sovereign Verification Standard*
 
-> **The Cognitive Intelligence & Verification Standard**: Hệ sinh thái hạ tầng nhận thức Enterprise AI kết hợp Đấu Trường Khảo Thí & Gameshow Học Thuật quy mô lớn (**Aegis Arena**), Động cơ đo lường tâm trắc học quốc tế (**Aegis IRT Metrics 3-PL**), Trái tim bóc tách tài liệu thông minh (**Aegis Core CIG Engine**) và Chuẩn mực kiểm chứng tài liệu sống động (**Aegis ALDS Studio**).  
-> **Chủ nhiệm Kiến trúc & Trí tuệ Toàn cầu:** No.1 — Lead System Analyst, Master Living Documentarian, IT Architect, AI, Design, Education & Economic Specialist.
-> **Hiến chương Định vị Thương hiệu:** 📖 **[AEGIS_GLOBAL_BRAND_POSITIONING_CHARTER.md](docs/standards/AEGIS_GLOBAL_BRAND_POSITIONING_CHARTER.md)**
-
----
-
-## 🚀 Những Đột Phá Công Nghệ Mới Nhất (2026 Supreme Breakthroughs)
-
-Chi tiết xem tại tài liệu chuyên sâu: 📖 **[RECENT_SYSTEM_BREAKTHROUGHS_2026.md](docs/modules/RECENT_SYSTEM_BREAKTHROUGHS_2026.md)**
-
-1. ⚡ **Động Cơ Nhận Thức Siêu Vi Bóc Tách Tọa Độ File (Universal Cognitive Sniffer)**: Tự động quét hàng biểu ngữ (Banner Rows) và tiêu đề file (ví dụ: `1. Tín dụng KHDN.xlsx`) để bóc tách 100% **Hệ 5 Trục Tọa Độ Tri Thức** (`DomainCode`, `TargetLevel`, `AssessmentPurpose`, `IssuingOrg`, `BenchmarkYear`, `BenchmarkStandard`) và sinh nhãn dán thông minh (Smart Tags).
-2. 🛡️ **Kiến Trúc Bảo Toàn Thứ Tự Đáp Án Gốc (Decoupled Option Shuffler)**: Tuyệt đối giữ nguyên 100% thứ tự các phương án A, B, C, D gốc khi duyệt đề tại trang Quản trị viên; chỉ xáo trộn ngẫu nhiên thông minh bảo vệ ngữ nghĩa khi thí sinh tham gia phòng thi.
-3. 🌳 **Cơ Chế Xóa Cây Phân Cấp An Toàn Tuyệt Đối**: Xóa đệ quy từ lá lên gốc (Leaf-to-Root), tháo gỡ hoàn toàn quan hệ cha-con tự tham chiếu, dồn câu hỏi an toàn về `GENERAL` và miễn nhiễm lỗi khóa ngoại dưới cơ chế Multi-Tenancy bằng `.IgnoreQueryFilters()`.
-4. ✨ **Bộ Đôi Modal Tự Động Điền & 1-Click "⚡ Nhận diện tự động AI"**: Toàn bộ modal nhập liệu mở ra đã có sẵn thông tin chính xác, đi kèm nút nhận diện AI tức thì với trạng thái `✓ AI Ready`.
-5. 🌐 **Kiến Trúc Quản Trị Đa Tầng Tiệm Tiến & Ngành Động Thích Ứng (Kỳ Quan 16)**: Phổ thích ứng từ Cá nhân/Nhóm (Express Mode - 1-Click) đến Tập đoàn toàn cầu (Enterprise Mode - Cây phân cấp 5 tầng `HeadOffice -> Region -> Branch -> Department -> Classroom`), Động cơ Quản lý Ngành động 3 lớp và bộ tọa độ tri thức kèm từ điển AI.
-6. 🛡️ **Kiểm Toán Toàn Diện Backend Đạt Cảnh Giới Tối Cao (127/127 Tests Passed - 100%)**: Khóa cứng bảo mật `System.Security.Cryptography.Xml 10.0.11`, triệt tiêu 100% cảnh báo EF Core ChangeTracker qua `ValueComparer`, tích hợp trọn vẹn cầu nối khảo thí thích ứng CAT/IRT 3-PL (`IrtClientService`). Chi tiết xem tại: 📖 **[BACKEND_WORLD_CLASS_SUPREME_AUDIT_REPORT.md](docs/architecture/BACKEND_WORLD_CLASS_SUPREME_AUDIT_REPORT.md)**.
+> **Quy mô Thực tế (Verified Codebase)**: **54 API Controllers** (`.NET 10`) · **90 Unit Test Suites** (`xUnit`) · **25 Phân hệ Giao diện** (`React 19`) · **Python 3.12 FastAPI** (`IRT 3-PL / CAT`) · **PostgreSQL (`jsonb/GIN/RLS`) + Redis 7 + Keycloak OIDC** · **13 Ngôn ngữ Toàn cầu + RTL (`ar`)**  
+> **Hiến chương Định vị Thương hiệu**: 📖 [AEGIS_GLOBAL_BRAND_POSITIONING_CHARTER.md](docs/standards/AEGIS_GLOBAL_BRAND_POSITIONING_CHARTER.md) · **Đánh giá Tổng thể Quốc tế**: 📊 [AEGIS_GLOBAL_HOLISTIC_EVALUATION_AND_FUTURE_SUPREMACY_2026.md](docs/architecture/AEGIS_GLOBAL_HOLISTIC_EVALUATION_AND_FUTURE_SUPREMACY_2026.md)
 
 ---
 
-## 🌟 Tổng Quan Hệ Thống
+## 🌟 5 Đại Trụ Cột Của Hệ Sinh Thái AegisGlobal
 
-**Aegis** được thiết kế nhằm đáp ứng cả hai nhu cầu cốt lõi trong giáo dục và đào tạo hiện đại:
-1. **Khảo thí & Luyện thi thông minh (Assessment & Adaptive Testing)**: Luyện thi phân hóa trình độ bằng thuật toán **Item Response Theory (IRT)** 3 tham số, phòng thi trực tuyến bảo mật chống gian lận (Secure Exam Room), trích xuất đề thi tự động từ file Word chứa công thức toán LaTeX phức tạp.
-2. **Đấu trường Gameshow Tri Thức Trực Tuyến (Arena Gameshow Platform)**: Kiến trúc Plugin đa nền tảng cho phép học sinh, sinh viên và doanh nghiệp tổ chức các cuộc thi mô phỏng chuẩn xác các gameshow hàng đầu như **Đường Lên Đỉnh Olympia**, **Rung Chuông Vàng**, **Chiếc Nón Kỳ Diệu**, **University Challenge**, **Jeopardy!**, **Nhanh Như Chớp** với khả năng cướp chuông mili-giây và đồ họa Studio trực quan.
-
----
-
-## 🏛️ Kiến Trúc Hệ Thống (Architecture Overview)
-
-```
-                       ┌──────────────────────────────────────────────────┐
-                       │     Frontend Web App (React 19 + TypeScript)     │
-                       │   Vite • TailwindCSS • Web Audio • HTML5 Canvas  │
-                       └────────────────────────┬─────────────────────────┘
-                                                │
-                          HTTPS REST / WebSocket SignalR
-                                                │
-                       ┌────────────────────────▼─────────────────────────┐
-                       │       Aegis.API (.NET 10 Web API)                │
-                       │   Controllers • SignalR ArenaHub • Middleware    │
-                       └───────────────┬──────────────────┬───────────────┘
-                                       │                  │
-                ┌──────────────────────▼──────┐    ┌──────▼──────────────────────────┐
-                │  Aegis.Application          │    │ Python IRT Microservice         │
-                │  DTOs, Core Business Rules  │    │ FastAPI • Item Response Theory  │
-                └──────────────┬──────────────┘    │ Tham số độ khó & Khả năng theta │
-                               │                   └─────────────────────────────────┘
-                ┌──────────────▼──────────────┐
-                │  Aegis.Infrastructure       │
-                │  • ArenaRoomManager         │
-                │  • IArenaGamePlugin Engine  │
-                │  • Docx Math/Formula Parser │
-                │  • PostgreSQL / InMemory RAM│
-                └─────────────────────────────┘
-```
+1. **📐 Bóc Tách Tài Liệu Siêu Cấp (`DOCX / PDF / Excel → Đề thi & Tri thức`)**:
+   - **Tam Giác Vàng SoC & SSoT**: `DocxStateMachineClassifier` + `DynamicQuestionIngestionEngine` (CIG 4-Specs) + `UniversalCoordinateTaxonomyEngine` (5 Trục tọa độ, Pivot $O(1)$).
+   - **Giải mã Toán học Nhị phân & PDF Không gian**: Chuyển trực tiếp byte WMF/MTEF sang Vector SVG & KaTeX không cần MS Office; xuất/nhập **IMS QTI 3.0, Moodle XML, GIFT, LTI 1.3**.
+2. **🎓 Đào Tạo, Tâm Trắc Học, `Zen Studio`, `Arena` & `Kids World`**:
+   - **Khảo thí Thích ứng**: **IRT 3-PL** ($a, b, c$) + **CAT**, Deep Knowledge Tracing (`DKT`), **FSRS v5**, `ACSE Micro-Course`, và Sát hạch GPLX Quốc gia.
+   - **Creator Zen Studio & Arena**: Tạo đề 3 chạm, nạp RAM Prewarm (`ExamFortress`), 6 Gameshow Plugins (*Olympia, Rung Chuông Vàng, Chiếc Nón Kỳ Diệu, University Challenge, Jeopardy!, Nhanh Như Chớp*) chạy 60fps Canvas & Web Audio.
+   - **Kids World, Office Studio & V-OS Music**: Giáo dục Di sản & Neural TTS (3–11 tuổi), Office-Free Studio, `AegisNotebook` đa nguồn, `Visual Lab` và `V-OS Sonic Studio`.
+3. **🧠 Hệ Ba Ngôi AI Biện Chứng (`Epistemic AI Triad`)**:
+   - `UniversalAiRouter` (Pareto FinOps + Semantic Cache) $\rightarrow$ `WolfPackSwarmEngine` (Đồng thuận SCI) $\rightarrow$ `UniversalSymposiumEngine` (6 Pha tranh biện) + `SymposiumPromptComposer` (`L0..Ln` Hot-Reload).
+4. **🛡️ Bảo Mật, Đa Khách Thuê (`CDSA`), Thanh Toán Toàn Cầu & `B2B SaaS`**:
+   - Cô lập 3 tầng (`Middleware → EF Global QueryFilter → PostgreSQL RLS`), TOTP 2FA, BYOK `AES-GCM`, CAS/COW SHA-256, `PaymentOrchestratorService` (PayOS, VietQR EMVCo, Stripe, Web3 Polygon), và Ma trận Bản quyền 4 tầng.
+5. **🏛️ Quản Trị Tổ Chức, `ISMS ISO/IEC 27001:2022` & `OmniWork OS v1.0–v4.1` (13-Lang RTL)**:
+   - Đồ thị Pháp lý $\leftrightarrow$ Ứng dụng $\leftrightarrow$ Tài sản, kiểm tra 2 tầng `PMC-02 + AD-06`, Mobile AI/LED + Offline-First Queue, cô lập `IT_ISMS_ONLY`.
+   - `OmniWork OS`: Khép vòng `/dispatches` & `/isms`, SLA Pause-Aware `75%/100%`, Causal Fork-Join DAG + `AI_QA_AUDITOR`, Legacy Bridge (5 connectors), IoT + GPS Haversine, 6 Gói Ngành nghề + VRP, **Phân quyền 8-bit `CRUDAPIE` (`I=Import, E=Export`)**, **Phê duyệt Đa tầng (`GDV → KSV → Lãnh đạo`, Dual-Admin, Quorum `> 50%`)**, `OmniWorkStrictAuthFilter`, và **13 ngôn ngữ + RTL**.
 
 ---
 
-## 🧩 Phân Hệ Đấu Trường Gameshow (Arena Plugin System)
+## 🚀 Khởi Chạy Nhanh (Quick Start — Docker Compose & Local Dev)
 
-Hệ thống sở hữu cơ chế cắm rút **Plugin Architecture** cho phép mở rộng bất kỳ gameshow nào chỉ bằng cách thực thi interface `IArenaGamePlugin`. 
-
-Hiện tại, hệ thống đã trang bị sẵn 6 Gameshow kinh điển:
-
-| Gameshow | Mô Tả & Quy Tắc Nổi Bật | Công Nghệ Trực Quan |
-| :--- | :--- | :--- |
-| **Đường Lên Đỉnh Olympia** | 4 vòng thi (Khởi động tốc độ, Vượt chướng ngại vật ma trận 4 hàng ngang + ẩn số 80đ, Tăng tốc 40-30-20-10, Về đích & Ngôi sao hy vọng x2 điểm). | 4 Bục thí sinh 3D Podium, chuông buzzer cướp điểm đỏ rực. |
-| **Rung Chuông Vàng** | Đấu trường sinh tồn 100 thí sinh trực tiếp (Battle Royale). Sai 1 câu rời sàn đấu. Minigame Thầy Cô cứu trợ hồi sinh thí sinh. | Sơ đồ Mega-Grid 100 ghế ma trận, bảng mica điện tử giơ đáp án. |
-| **Chiếc Nón Kỳ Diệu** | Vòng quay vật lý Canvas 60fps có lực quán tính, dừng ngẫu nhiên tại các ô điểm (100 - 1000, Mất lượt, Nhân đôi, May mắn). Đoán chữ cái & giải toàn bộ ô chữ. | Vòng quay Canvas nan đa sắc, bảng lật ô chữ 3D thẻ từ. |
-| **University Challenge** | Đối kháng liên trường đại học 4 vs 4 (Bách Khoa vs Ngoại Thương). Chuông Starter 10đ và bộ 3 câu hỏi Bonus 15đ có 15 giây thảo luận micro. | 2 Khối bục trường đại học 4 ghế, phân chia Starter/Bonus. |
-| **Jeopardy! American Matrix** | Bảng ma trận 30 ô điểm (6 chủ đề x 5 mốc điểm $200 - $1000). Luật bắt buộc trả lời theo cấu trúc **câu hỏi ngược**: *"Ai là...?"*, *"Là gì...?"*. | Bảng điểm LED điện tử xanh dương phong cách truyền hình Mỹ. |
-| **Nhanh Như Chớp** | Cỗ máy leo dốc nghiêng 10 bậc đứng trong 2 phút. Đúng leo +1 nấc, sai 1 câu lập tức **tụt dốc về vạch số 0**. Chinh phục 10 câu đúng liên tiếp. | Thang leo dốc 10 bậc phát sáng theo thời gian thực. |
-
----
-
-## 🚀 Hướng Dẫn Cài Đặt & Chạy Phát Triển (Getting Started)
-
-### Yêu Cầu Môi Trường:
-- **.NET SDK**: Phiên bản 10.0 hoặc mới hơn.
-- **Node.js**: Phiên bản 20.x trở lên & **npm**.
-- **Python**: 3.10+ (cho dịch vụ IRT Adaptive Testing - tùy chọn).
-
-### 1. Khởi Chạy Backend .NET API:
+### Cách 1: Chạy Full-Stack bằng Docker Compose *(Khuyến nghị)*
 ```bash
-cd Backend/src/Aegis.API
-dotnet run
+docker compose up -d --build
 ```
-*API Swagger & SignalR Hub sẽ khởi chạy tại: `http://localhost:5000` (hoặc cấu hình trong `launchSettings.json`).*
+* Truy cập Web UI: `http://localhost:3000` (hoặc `/omniwork`, `/cskh`, `/isms`, `/smart-form`, `/office-studio`, `/arena`, `/kids`)
+* Kiểm chứng sống toàn hệ thống (`8/8 E2E` + `Doc Sync`):
+```pwsh
+pwsh -File scripts/verify-omniwork-e2e.ps1
+pwsh -File scripts/verify-docs-sync.ps1
+```
 
-### 2. Khởi Chạy Frontend Client:
-```bash
-cd Frontend
-npm install
-npm run dev
-```
-*Giao diện người dùng sẽ chạy tại: `http://localhost:3000`.*
-
-### 3. Chạy Unit Tests:
-```bash
-cd Backend/tests/Aegis.UnitTests
-dotnet test
-```
+### Cách 2: Chạy Phát triển Cục bộ (Local Dev)
+* **Backend (.NET 10)**: `cd Backend/src/Aegis.API && dotnet run`
+* **Frontend (React 19)**: `cd Frontend && npm install && npm run dev`
+* **Scoped Unit Tests**: `dotnet test Backend/tests/Aegis.UnitTests --filter "FullyQualifiedName~OmniWorkEngineTests|FullyQualifiedName~IsmsGovernanceHelperTests"`
 
 ---
 
-## 📚 Trung Tâm Tài Liệu Hệ Thống (Documentation Hub)
+## 📚 Trung Tâm Tài Liệu Hệ Thống (Documentation Hub — ALDS v1.0)
 
-Toàn bộ tài liệu chi tiết từ thiết kế kiến trúc, lược đồ dữ liệu, phân hệ chuyên sâu đến đặc tả API và cẩm nang vận hành được lưu trữ tập trung tại thư mục **[`docs/`](docs/README.md)**:
-
-- 🌌 **[ĐẠI ĐẶC TẢ HỆ THỐNG THỐNG NHẤT TOÀN DIỆN (UNIFIED MASTER SPECIFICATION v4.0)](docs/AEGIS_UNIFIED_MASTER_SPECIFICATION.md)**: Tác phẩm chuẩn tắc thống nhất tối cao tích hợp toàn diện Triết lý, Kiến trúc 4 tầng, 7 Kỳ quan công nghệ (kèm ví dụ vui nhộn), Đại sảnh 6 Gameshow kinh điển và Sổ tay vận hành đa đối tượng!
-- 👑 **[Tài Liệu Kỹ Thuật Hệ Thống Chuẩn Quốc Tế v2.0 (78KB)](docs/AEGIS_SYSTEM_DOCUMENT_V2.0.md)**: Bản thiết kế Software Architecture Document (SAD) toàn diện với 9 đột phá công nghệ, phân tích bài toán, bảo mật và mở rộng.
-- 🌐 **[Bản Thiết Kế Tối Thượng Chuẩn Quốc Tế v3.0](docs/AEGIS_GLOBAL_SUPREMACY_BLUEPRINT_V3.0.md)**: Bản thiết kế 4 Trụ Cột: Military-Grade IT, AI Neuroscience CAT/IRT, Obsessive Gamification, Platform Economics.
-- 🗺️ **[Mục Lục Điều Hướng Toàn Diện docs/README.md](docs/README.md)**: Bản đồ điều hướng và chỉ mục của toàn bộ hệ thống.
-- 🏛️ **Kiến Trúc & Bảo Mật**:
-  - 🛡️ **[BÁO CÁO ĐÁNH GIÁ TOÀN DIỆN HỆ THỐNG THEO TIÊU CHUẨN CAO NHẤT THẾ GIỚI (GLOBAL SUPREME AUDIT 2026)](docs/architecture/AEGIS_GLOBAL_SUPREME_AUDIT_REPORT_2026.md)** *(Mới nhất - Đánh giá đa chiều ISO 25010, OWASP ASVS v4.0, Psychometrics IRT 3-PL, CLEAR Architecture)*
-  - [Báo Cáo Kiểm Toán Toàn Diện Backend Đạt Cảnh Giới Tối Cao](docs/architecture/BACKEND_WORLD_CLASS_SUPREME_AUDIT_REPORT.md)
-  - [Kiến Trúc Tổng Thể Hệ Thống (System Architecture)](docs/architecture/SYSTEM_ARCHITECTURE.md)
-  - [Lược Đồ Cơ Sở Dữ Liệu & Entity Models (Data Models)](docs/architecture/DATA_MODELS.md)
-  - [Phòng Thi Bảo Mật & Chống Gian Lận (Security & Proctoring)](docs/architecture/SECURITY_AND_PROCTORING.md)
-- 🧩 **Các Phân Hệ Chuyên Sâu**:
-  - [Đấu Trường Gameshow Plugin Engine](docs/modules/ARENA_PLUGIN_ENGINE.md) & [Arena Plugin Developer Guide](docs/ARENA_PLUGIN_DEVELOPER_GUIDE.md)
-  - [Bộ Bóc Tách Đề Thi Word & Xử Lý Công Thức Toán (DOCX & Math Engine)](docs/modules/DOCX_PARSER_AND_MATH_ENGINE.md)
-  - [Khảo Thí Thích Ứng Máy Tính & Mô Hình IRT 3PL](docs/modules/IRT_ADAPTIVE_TESTING.md)
-- 🔌 **Đặc Tả Giao Thức API**:
-  - [Đặc Tả Toàn Diện REST API Endpoints](docs/api/REST_API_REFERENCE.md)
-  - [Đặc Tả Giao Thức SignalR WebSockets Real-time](docs/api/WEBSOCKET_SIGNALR_PROTOCOLS.md)
-- 📖 **Cẩm Nang Người Dùng**:
-  - [Cẩm Nang Thi Đấu & Tổ Chức Gameshow Đấu Trường](docs/manuals/ARENA_GAMESHOW_MANUAL.md)
-  - [Cẩm Nang Dành Cho Học Sinh / Sinh Viên](docs/manuals/LEARNER_USER_MANUAL.md)
-  - [Cẩm Nang Vận Hành & Quản Trị Hệ Thống (Admin Guide)](docs/manuals/ADMIN_OPERATION_GUIDE.md)
-- 🚀 **DevOps & Vận Hành**:
-  - [Hướng Dẫn Triển Khai Docker, Nginx & Môi Trường Sản Xuất](docs/devops/DEPLOYMENT_AND_OPERATIONS.md)
-
----
-
-## 🛡️ Bản Quyền & Phát Triển
-
-Phát triển bởi đội ngũ kỹ thuật Aegis Global. Bảo lưu mọi quyền theo giấy phép nội bộ dự án.
+* 🗺️ **[Cổng Tài Liệu Toàn Hệ Thống (`docs/README.md`)](docs/README.md)** & **[Chỉ Mục SSoT (`docs/INDEX.md`)](docs/INDEX.md)**
+* 🤖 **[Đồ Thị Tri Thức Máy Đọc cho AI (`AEGIS_SYS_AI_MANIFEST.json`)](docs/AEGIS_SYS_AI_MANIFEST.json)** — Cây JSON `AegisSys` cấu trúc hóa toàn bộ phân hệ, điểm đánh giá, đối chuẩn & bước nâng đời.
+* 📊 **[Đánh Giá Tổng Thể Theo Chuẩn Quốc Tế & Lộ Trình Dẫn Đầu Thế Giới (2026)](docs/architecture/AEGIS_GLOBAL_HOLISTIC_EVALUATION_AND_FUTURE_SUPREMACY_2026.md)**
+* 🌌 **[Đại Đặc Tả Hệ Thống Thống Nhất (`AEGIS_UNIFIED_MASTER_SPECIFICATION.md`)](docs/AEGIS_UNIFIED_MASTER_SPECIFICATION.md)**
+* 🏛️ **[Hồ Sơ Kiến Trúc & Vận Hành `ISMS` & `OmniWork OS`](docs/architecture/AEGIS_ISMS_AND_OMNIWORK_SYSTEM_DOSSIER.md)** & **[Sổ Tay 4 Đối Tượng Chuẩn Quốc Tế](docs/manuals/AEGIS_GLOBAL_4_PERSONA_MASTER_HANDBOOK.md)**
+* 📄 **[Cẩm Nang `SmartForm OS v2.1` & Kế Toán Tài Sản](docs/manuals/AEGIS_SMARTFORM_OS_USER_GUIDE.md)** · **[Cẩm Nang Sổ `ATM/CDM` Động](docs/manuals/AEGIS_DYNAMIC_LEDGER_ASSET_ATM_CDM_GUIDE.md)** · **[`Office-Free Studio Guide`](docs/AEGIS_OFFICE_FREE_STUDIO_GUIDE.md)**
+* 🔌 **[Đặc Tả `REST API`](docs/api/REST_API_REFERENCE.md)** · **[Lược Đồ Dữ Liệu `DATA_MODELS`](docs/architecture/DATA_MODELS.md)** · **[Quản Trị Đồng Bộ Tài Liệu (`aegis-living-doc-sync-guardian`)](.agents/skills/aegis-living-doc-sync-guardian/SKILL.md)**

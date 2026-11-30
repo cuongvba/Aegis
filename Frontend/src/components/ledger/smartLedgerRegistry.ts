@@ -1,4 +1,4 @@
-export type LedgerKind =
+export type BuiltInLedgerKind =
   | 'WORK_KPI'
   | 'ATTENDANCE'
   | 'TIMETABLE_MONTH'
@@ -15,6 +15,12 @@ export type LedgerKind =
   | 'IT_MAINTENANCE'
   | 'IT_HANDOVER_INSTALL'
   | 'DOC_VAULT_LOG';
+
+/**
+ * Open-ended LedgerKind (OCP): supports all built-in kinds PLUS any dynamic
+ * templateCode loaded from PostgreSQL DynamicLedgerTemplates (e.g. SURV_CAMERA, SAFE_PCCC, PAY_ATM_CDM).
+ */
+export type LedgerKind = BuiltInLedgerKind | (string & {});
 
 export type LedgerColType = 'text' | 'email' | 'date' | 'status' | 'percent' | 'stars';
 
@@ -67,14 +73,22 @@ export const IT_LEDGER_KINDS = new Set<LedgerKind>([
 
 export function isItOrIsoLedger(doc: Pick<SmartLedgerDoc, 'id' | 'kind' | 'title'>): boolean {
   if (IT_LEDGER_KINDS.has(doc.kind)) return true;
+  const kind = (doc.kind || '').toUpperCase();
+  if (kind.startsWith('SURV_') || kind.startsWith('SAFE_') || kind.startsWith('PAY_') || kind.startsWith('IT_') || kind.startsWith('ISMS_')) {
+    return true;
+  }
   const id = (doc.id || '').toLowerCase();
   const title = (doc.title || '').toLowerCase();
   return (
     id.startsWith('it-') ||
     id.startsWith('isms-') ||
+    id.startsWith('dyn-') ||
     title.includes('[iso 27001') ||
     title.startsWith('it:') ||
-    title.startsWith('it/kho:')
+    title.startsWith('it/kho:') ||
+    title.startsWith('giám sát:') ||
+    title.startsWith('an toàn:') ||
+    title.startsWith('thanh toán:')
   );
 }
 
@@ -305,15 +319,34 @@ export const LEDGER_TEMPLATES: Record<LedgerKind, { label: string; emoji: string
   },
 };
 
-export function createLedgerFromTemplate(kind: LedgerKind, customTitle?: string): SmartLedgerDoc {
-  const tpl = LEDGER_TEMPLATES[kind];
+export interface DynamicLedgerTemplateOverride {
+  templateCode: string;
+  title: string;
+  emoji?: string;
+  columns?: LedgerColumnDef[];
+  sampleRows?: Record<string, string>[];
+}
+
+export function createLedgerFromTemplate(
+  kind: LedgerKind,
+  customTitle?: string,
+  dynamicTemplate?: DynamicLedgerTemplateOverride
+): SmartLedgerDoc {
+  const tpl = LEDGER_TEMPLATES[kind] || {
+    label: dynamicTemplate?.title || kind,
+    emoji: dynamicTemplate?.emoji || '📋',
+    columns: dynamicTemplate?.columns || [{ key: 'date', label: 'Ngày', type: 'date' as const }, { key: 'item', label: 'Hạng mục', type: 'text' as const }, { key: 'status', label: 'Trạng thái', type: 'status' as const, options: ['Bình thường', 'Cảnh báo', 'Lỗi'] }],
+    sampleRows: dynamicTemplate?.sampleRows || [],
+  };
+  const cols = dynamicTemplate?.columns && dynamicTemplate.columns.length > 0 ? dynamicTemplate.columns : tpl.columns;
+  const rows = dynamicTemplate?.sampleRows && dynamicTemplate.sampleRows.length > 0 ? dynamicTemplate.sampleRows : tpl.sampleRows;
   return {
-    id: `ledger-${Date.now()}`,
+    id: `dyn-${kind.toLowerCase()}-${Date.now()}`,
     kind,
-    title: customTitle?.trim() || tpl.label,
+    title: customTitle?.trim() || dynamicTemplate?.title || tpl.label,
     groupName: 'Nhóm / Cơ quan Mặc định',
-    columns: tpl.columns,
-    rows: tpl.sampleRows.map((cells, i) => ({ id: `row-${Date.now()}-${i}`, cells: { ...cells } })),
+    columns: cols,
+    rows: rows.map((cells, i) => ({ id: `row-${Date.now()}-${i}`, cells: { ...cells } })),
     updatedAt: new Date().toISOString(),
   };
 }

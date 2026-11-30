@@ -39,6 +39,7 @@ const CATEGORY_ICON_MAP: Record<string, React.ReactNode> = {
   FlaskConical: <FlaskConical className="w-3.5 h-3.5" />,
   FileSpreadsheet: <FileSpreadsheet className="w-3.5 h-3.5" />,
   History: <History className="w-3.5 h-3.5" />,
+  Atom: <Atom className="w-3.5 h-3.5" />,
 };
 
 export const MathPaletteCategory: React.FC<MathPaletteCategoryProps> = ({

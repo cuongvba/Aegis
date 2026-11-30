@@ -27,7 +27,7 @@ i18n
   .init({
     // Supported languages worldwide (Global 13 Strategic Languages)
     supportedLngs : ['vi', 'en', 'zh', 'es', 'fr', 'ru', 'hi', 'pt', 'id', 'lo', 'ja', 'ko', 'ar'],
-    fallbackLng   : 'vi',
+    fallbackLng   : { default: ['en', 'vi'] },
 
     // Load path with cache-busting
     backend: {
@@ -43,7 +43,7 @@ i18n
     },
 
     // Namespaces
-    ns           : ['admin', 'translation', 'auth', 'ai_settings', 'symposium', 'landing', 'dashboard', 'profile', 'creator', 'admin_questions', 'split_studio', 'white_label', 'paywall', 'admin_payments', 'omniwork', 'isms'],
+    ns           : ['admin', 'translation', 'auth', 'ai_settings', 'symposium', 'landing', 'dashboard', 'profile', 'creator', 'admin_questions', 'split_studio', 'white_label', 'paywall', 'admin_payments', 'omniwork', 'isms', 'smartform'],
     defaultNS    : 'translation',
 
     interpolation: {

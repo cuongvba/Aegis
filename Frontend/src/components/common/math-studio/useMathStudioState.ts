@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import katex from 'katex';
+import { AEGIS_KATEX_MACROS, normalizeLatexEquation } from '@/shared/lib/quiz/mathHtmlCompiler';
 
 export type DisplayMode = 'inline' | 'block' | 'raw';
 
@@ -66,9 +67,11 @@ export function useMathStudioState({
       return;
     }
     try {
-      katex.renderToString(latexCode, {
+      katex.renderToString(normalizeLatexEquation(latexCode), {
         displayMode: displayMode === 'block',
         throwOnError: true,
+        strict: false,
+        macros: AEGIS_KATEX_MACROS,
       });
       setValidationError(null);
     } catch (err: any) {

@@ -65,4 +65,27 @@ namespace Aegis.Domain.Entities
         public bool ShowInTable { get; set; }
         public int DisplayOrder { get; set; }
     }
+
+    /// <summary>
+    /// 100% DB-Driven Dynamic Ledger Template Registry (OCP):
+    /// Allows adding Surveillance (Camera/Alarm), Safety (PCCC/Pump/HVAC/Power/LED Board),
+    /// Payment Terminals (Queue/SmartForm/ATM/CDM/POS), or any domain ledger directly in DB.
+    /// </summary>
+    public class DynamicLedgerTemplate
+    {
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid TenantId { get; set; }
+        public string TemplateCode { get; set; } = string.Empty;
+        public string CategoryGroup { get; set; } = "IT_SERVER_ROOM"; // SURVEILLANCE_SECURITY | FACILITY_SAFETY | PAYMENT_TERMINALS | IT_SERVER_ROOM
+        public string Title { get; set; } = string.Empty;
+        public string Emoji { get; set; } = "📋";
+        public bool IsItOrIsoIsolated { get; set; } = true;
+        public string DefaultCadence { get; set; } = "DAILY";
+        public string ColumnsJson { get; set; } = "[]";
+        public string SampleRowsJson { get; set; } = "[]";
+        public bool AutoIncidentOnError { get; set; } = true;
+        public bool IsActive { get; set; } = true;
+        public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+        public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+    }
 }

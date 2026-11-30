@@ -55,6 +55,13 @@ export function LandingHeader() {
               {link.label}
             </a>
           ))}
+          <button
+            type="button"
+            onClick={() => navigate('/office-studio')}
+            className="text-sm font-bold text-sky-300 hover:text-white px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 hover:bg-sky-500/25 transition-colors cursor-pointer"
+          >
+            {t('nav.freeOffice', 'Free Office')}
+          </button>
         </nav>
 
         {/* Right controls */}
@@ -109,6 +116,13 @@ export function LandingHeader() {
               {link.label}
             </a>
           ))}
+          <button
+            type="button"
+            onClick={() => { setIsMobileOpen(false); navigate('/office-studio'); }}
+            className="block w-full text-left text-sm font-bold text-sky-300 hover:text-white transition-colors py-1.5 cursor-pointer"
+          >
+            {t('nav.freeOffice', 'Free Office')}
+          </button>
 
           <div className="flex items-center justify-between pt-2 border-t border-slate-800/80">
             <LanguageSwitcher />
