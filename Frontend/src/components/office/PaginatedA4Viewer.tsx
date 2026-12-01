@@ -129,6 +129,7 @@ export const PaginatedA4Viewer: React.FC<PaginatedA4ViewerProps> = ({
   const [activePage, setActivePage] = useState(1);
   const [pageInput, setPageInput] = useState('1');
   const [continuousScroll, setContinuousScroll] = useState(false);
+  const [fitWidth, setFitWidth] = useState(false);
   const pageRefs = useRef<(HTMLElement | null)[]>([]);
   const padClass = MARGIN_PADDING_MAP[marginPreset];
 
@@ -151,11 +152,11 @@ export const PaginatedA4Viewer: React.FC<PaginatedA4ViewerProps> = ({
   };
 
   return (
-    <div className="space-y-2">
+    <div className="h-full flex-1 min-h-0 flex flex-col gap-2">
       <style>{`@media print { @page { size: ${dims.cssPageSize}; margin: 0; } }`}</style>
 
       {/* Smart Page Navigator Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-1.5 text-xs print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-1.5 text-xs shrink-0 print:hidden">
         <div className="flex items-center gap-2 text-slate-300 font-semibold">
           <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
             {paperSize} • {orientation === 'landscape' ? 'Khổ Ngang' : 'Khổ Dọc'} ({dims.widthMm}×{dims.heightMm}mm)
@@ -163,6 +164,18 @@ export const PaginatedA4Viewer: React.FC<PaginatedA4ViewerProps> = ({
           <span className="text-slate-400">{pages.length} trang</span>
         </div>
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setFitWidth((v) => !v)}
+            className={`px-2 py-0.5 rounded font-bold border transition ${
+              fitWidth
+                ? 'bg-emerald-600/25 border-emerald-400 text-emerald-200'
+                : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
+            }`}
+            title="Mở rộng trang giấy tràn hết chiều ngang khung nhìn"
+          >
+            {fitWidth ? 'Tràn khung' : 'Khổ chuẩn'}
+          </button>
           <button
             type="button"
             onClick={() => setContinuousScroll((v) => !v)}
@@ -211,7 +224,7 @@ export const PaginatedA4Viewer: React.FC<PaginatedA4ViewerProps> = ({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-700 bg-slate-300/90 p-4 sm:p-6 max-h-[72vh] overflow-auto space-y-6 print:max-h-none print:overflow-visible print:bg-white print:border-0 print:p-0 print:space-y-0">
+      <div className="flex-1 min-h-0 rounded-2xl border border-slate-700 bg-slate-300/90 p-2 sm:p-4 overflow-auto space-y-5 print:max-h-none print:overflow-visible print:bg-white print:border-0 print:p-0 print:space-y-0">
         {effectivePages.map((pageContent, idx) => (
           <article
             key={idx}
@@ -219,7 +232,7 @@ export const PaginatedA4Viewer: React.FC<PaginatedA4ViewerProps> = ({
               pageRefs.current[idx] = el;
             }}
             style={{
-              width: `${dims.widthPx}px`,
+              width: fitWidth ? '100%' : `${dims.widthPx}px`,
               maxWidth: '100%',
               minHeight: `${dims.heightPx}px`,
               transform: `scale(${zoomPct / 100})`,

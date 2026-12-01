@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Archive, CloudUpload, Download, ExternalLink, FileCheck2, Lock, Shield, Stamp, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Archive, CloudUpload, Download, ExternalLink, FileCheck2, FileText, Lock, Shield, Stamp, X } from 'lucide-react';
 import { officeWorkspaceService, type OfficeSheet } from '@/services/officeWorkspace.service';
 import type { DocumentSecurityState } from './DocumentInspectorDrawer';
 import {
@@ -18,6 +18,7 @@ interface Props {
   sheets: OfficeSheet[];
   security: DocumentSecurityState;
   onUpdateSecurity: (next: DocumentSecurityState) => void;
+  onRenameTitle?: (nextTitle: string) => void;
   onClose: () => void;
 }
 
@@ -32,19 +33,28 @@ export const SaveExportModal: React.FC<Props> = ({
   sheets,
   security,
   onUpdateSecurity,
+  onRenameTitle,
   onClose,
 }) => {
   const [format, setFormat] = useState<ExportFormat>(docKind === 'XLSX' ? 'XLSX' : 'DOCX');
   const [saveMode, setSaveMode] = useState<SaveDestination>('ORIGINAL');
+  const [fileNameInput, setFileNameInput] = useState(title || 'aegis-document');
   const [googleClientId, setGoogleClientId] = useState(() => import.meta.env.VITE_GOOGLE_CLIENT_ID || '');
   const [driveToken, setDriveToken] = useState('');
   const [driveResult, setDriveResult] = useState<GoogleDriveUploadResult | null>(null);
   const [driveError, setDriveError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    if (open) {
+      setFileNameInput(title || 'aegis-document');
+    }
+  }, [open, title]);
+
   if (!open) return null;
 
-  const safeBase = (title || 'aegis-document').trim().replace(/[^a-z0-9_\-\u00C0-\u024F\u1E00-\u1EFF]/gi, '_');
+  const effectiveTitle = (fileNameInput || title || 'aegis-document').trim();
+  const safeBase = effectiveTitle.replace(/[^a-z0-9_\-\u00C0-\u024F\u1E00-\u1EFF ]/gi, '_').replace(/\s+/g, '_');
 
   const handleConnectGoogle = async () => {
     setDriveError(null);
@@ -61,11 +71,11 @@ export const SaveExportModal: React.FC<Props> = ({
     const pwd = security.password.trim() || undefined;
 
     if (format === 'DOCX' || format === 'GOOGLE_DOC') {
-      const blob = await officeWorkspaceService.buildDocxBlob(title, markdown, wm, pwd, security.properties);
+      const blob = await officeWorkspaceService.buildDocxBlob(effectiveTitle, markdown, wm, pwd, security.properties);
       return { blob, fileName: `${safeBase}.docx`, targetKind: format === 'GOOGLE_DOC' ? 'GOOGLE_DOC' : 'RAW_FILE' };
     }
     if (format === 'XLSX' || format === 'GOOGLE_SHEET') {
-      const blob = await officeWorkspaceService.buildXlsxBlob(title, sheets);
+      const blob = await officeWorkspaceService.buildXlsxBlob(effectiveTitle, sheets);
       return { blob, fileName: `${safeBase}.xlsx`, targetKind: format === 'GOOGLE_SHEET' ? 'GOOGLE_SHEET' : 'RAW_FILE' };
     }
     const blob = new Blob([markdown || ''], { type: 'text/markdown;charset=utf-8' });
@@ -82,6 +92,9 @@ export const SaveExportModal: React.FC<Props> = ({
   };
 
   const handleConfirmSave = async () => {
+    if (effectiveTitle && effectiveTitle !== title) {
+      onRenameTitle?.(effectiveTitle);
+    }
     if (format === 'PDF_PRINT') {
       onClose();
       window.setTimeout(() => window.print(), 200);
@@ -139,6 +152,32 @@ export const SaveExportModal: React.FC<Props> = ({
         </div>
 
         <div className="p-5 space-y-4 text-xs max-h-[75vh] overflow-y-auto">
+          <div className="space-y-1.5">
+            <label className="font-bold text-slate-300 flex items-center gap-1.5">
+              <FileText className="w-3.5 h-3.5 text-sky-400" /> Đặt tên tệp khi lưu
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={fileNameInput}
+                onChange={(e) => setFileNameInput(e.target.value)}
+                placeholder="Nhập tên tài liệu..."
+                className="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-400 px-3 py-2 text-xs font-semibold text-white focus:outline-none"
+              />
+              {format !== 'PDF_PRINT' && (
+                <span className="px-2.5 py-2 rounded-xl bg-slate-800 border border-slate-700 font-mono text-[11px] text-sky-300 shrink-0">
+                  {saveMode === 'COMPRESSED_7Z'
+                    ? '.7z'
+                    : format === 'DOCX' || format === 'GOOGLE_DOC'
+                      ? '.docx'
+                      : format === 'XLSX' || format === 'GOOGLE_SHEET'
+                        ? '.xlsx'
+                        : '.md'}
+                </span>
+              )}
+            </div>
+          </div>
+
           <div className="space-y-1.5">
             <label className="font-bold text-slate-300">1. Chọn định dạng tài liệu / bảng tính</label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">

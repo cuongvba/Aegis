@@ -168,10 +168,10 @@ export const RichDocEditorPane: React.FC<RichDocEditorPaneProps> = ({
   };
 
   return (
-    <div className="space-y-2.5">
+    <div className="h-full flex-1 min-h-0 flex flex-col gap-2">
       {/* Bar 2: Unified File Intrinsic & View Mode Micro-Bar (always 1 single line) */}
       {!zenMode && (
-      <div className="flex flex-nowrap items-center justify-between gap-1.5 rounded-xl bg-slate-900/90 border border-slate-800 px-2 py-1 print:hidden">
+      <div className="relative z-30 flex flex-nowrap items-center justify-between gap-1.5 rounded-xl bg-slate-900/90 border border-slate-800 px-2 py-1 print:hidden">
         {/* Left: Segmented View Tab Switcher (Đọc | Soạn | Song song) */}
         <div className="inline-flex rounded-lg bg-slate-950 p-0.5 text-xs font-bold shrink-0">
           <button type="button" onClick={() => setMode('preview')} className={`px-2 sm:px-2.5 py-1 rounded-md transition ${mode === 'preview' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'}`} title="Chế độ Đọc">
@@ -281,8 +281,8 @@ export const RichDocEditorPane: React.FC<RichDocEditorPaneProps> = ({
         <FindReplaceBar markdown={value} onChange={onChange} onClose={() => setShowFindReplace(false)} />
       )}
 
-      {/* Main Workspace: Outline Sidebar + Active Mode */}
-      <div className="flex gap-3 items-start">
+      {/* Main Workspace: Outline Sidebar + Active Mode (auto-fills remaining viewport height & width) */}
+      <div className="flex-1 min-h-0 flex gap-2.5 items-stretch">
         {!zenMode && showOutline && <DocumentOutlineSidebar markdown={value} onJumpToHeading={handleJumpToHeading} />}
 
         {mode === 'visual' ? (
@@ -302,23 +302,22 @@ export const RichDocEditorPane: React.FC<RichDocEditorPaneProps> = ({
             ref={splitContainerRef}
             className={
               isDesktop
-                ? 'flex-1 min-w-0 flex flex-row items-stretch'
-                : 'flex-1 min-w-0 flex flex-col h-[calc(100dvh-135px)] min-h-[460px]'
+                ? 'flex-1 min-w-0 min-h-0 flex flex-row items-stretch'
+                : 'flex-1 min-w-0 min-h-0 flex flex-col'
             }
           >
             <div
               style={isDesktop ? { width: `${splitPct}%` } : { height: `${mobileSplitPct}%` }}
-              className={isDesktop ? 'shrink-0 pr-1' : 'w-full shrink-0 min-h-0 flex flex-col pb-1'}
+              className={isDesktop ? 'shrink-0 min-h-0 flex flex-col pr-1' : 'w-full shrink-0 min-h-0 flex flex-col pb-1'}
             >
               <textarea
                 ref={textareaRef}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                rows={isDesktop ? 26 : 10}
                 placeholder="Nhập nội dung giáo án, đề thi hoặc công thức LaTeX ($x^2$, $$\frac{a}{b}$$)..."
                 className={
                   isDesktop
-                    ? 'w-full h-full min-h-[68vh] rounded-2xl border border-slate-700 bg-slate-950 p-4 font-mono text-sm text-slate-100 leading-relaxed focus:border-cyan-400 focus:outline-none print:hidden'
+                    ? 'w-full h-full flex-1 min-h-0 rounded-2xl border border-slate-700 bg-slate-950 p-4 font-mono text-sm text-slate-100 leading-relaxed focus:border-cyan-400 focus:outline-none resize-none print:hidden'
                     : 'w-full h-full flex-1 min-h-0 rounded-xl border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-slate-100 leading-relaxed focus:border-cyan-400 focus:outline-none resize-none print:hidden'
                 }
               />
@@ -347,7 +346,7 @@ export const RichDocEditorPane: React.FC<RichDocEditorPaneProps> = ({
 
             <div
               style={isDesktop ? undefined : { height: `calc(${100 - mobileSplitPct}% - 16px)` }}
-              className={isDesktop ? 'flex-1 min-w-0 pl-1' : 'w-full min-h-0 overflow-y-auto pt-1'}
+              className={isDesktop ? 'flex-1 min-w-0 min-h-0 flex flex-col pl-1' : 'w-full min-h-0 flex flex-col pt-1'}
             >
               <PaginatedA4Viewer
                 content={value}
@@ -364,7 +363,7 @@ export const RichDocEditorPane: React.FC<RichDocEditorPaneProps> = ({
             </div>
           </div>
         ) : (
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0 min-h-0 flex flex-col">
             <PaginatedA4Viewer
               content={value}
               pageHeader={documentTitle}

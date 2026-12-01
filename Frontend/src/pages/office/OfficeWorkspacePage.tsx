@@ -174,7 +174,7 @@ export const OfficeWorkspacePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-3 sm:p-4">
+    <div className="h-[100dvh] overflow-hidden flex flex-col bg-slate-950 text-slate-100 p-2 sm:p-3 print:h-auto print:overflow-visible">
       <input
         ref={fileInputRef}
         type="file"
@@ -183,7 +183,7 @@ export const OfficeWorkspacePage: React.FC = () => {
         onChange={(e) => handleFilePick(e.target.files?.[0])}
       />
 
-      <div className="max-w-[1680px] mx-auto space-y-3">
+      <div className="w-full flex-1 min-h-0 flex flex-col gap-2">
         {zenMode && !isDocClosed ? (
           <div className="fixed top-3 right-4 z-50 flex items-center gap-1.5 rounded-full bg-slate-900/90 backdrop-blur-md border border-slate-700 px-3 py-1.5 shadow-2xl print:hidden">
             <button
@@ -285,8 +285,8 @@ export const OfficeWorkspacePage: React.FC = () => {
           </div>
         )}
 
-        <div className="flex flex-col lg:flex-row gap-3 items-stretch">
-          <div className="flex-1 min-w-0 relative">
+        <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-2 items-stretch">
+          <div className="flex-1 min-w-0 min-h-0 flex flex-col relative">
             {security.watermarkEnabled && security.watermarkText.trim() && (
               <div className="pointer-events-none select-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden print:hidden">
                 {security.watermarkStyle === 'DIAGONAL' ? (
@@ -390,6 +390,7 @@ export const OfficeWorkspacePage: React.FC = () => {
         sheets={sheets}
         security={security}
         onUpdateSecurity={setSecurity}
+        onRenameTitle={setTitle}
         onClose={() => {
           setIsSaveModalOpen(false);
           if (pendingCloseAfterSave) {

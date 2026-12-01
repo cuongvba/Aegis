@@ -65,7 +65,7 @@ export const OfficeTopCommandBar: React.FC<Props> = ({
   const [toolsOpen, setToolsOpen] = useState(false);
 
   return (
-    <header className="rounded-xl bg-slate-900/95 border border-slate-800/90 px-2 py-1 flex items-center justify-between gap-1.5 shadow-lg backdrop-blur-md print:hidden">
+    <header className="relative z-40 rounded-xl bg-slate-900/95 border border-slate-800/90 px-2 py-1 flex items-center justify-between gap-1.5 shadow-lg backdrop-blur-md print:hidden">
       {/* Left: Home + Mở + Mới + Dàn ý + Tabs (single non-wrapping row) */}
       <div className="flex items-center gap-1 flex-1 min-w-0">
         <button
